@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===================== Enums =====================
+
+enum Role {
+  CUSTOMER
+  EMPLOYEE
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  IN_PROGRESS
+  RETURNED
+  COMPLETED
+}
+
+enum Fulfillment {
+  DELIVERY
+  SELF_PICKUP
+}
+
+enum WalletTransactionType {
+  TOPUP
+  HOLD
+  RELEASE
+  RENT_CHARGE
+  CANCEL_FEE
+  LATE_FEE
+  COMPENSATION
+  INSURANCE_REFUND
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ===================== Auth & Users =====================
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  phone        String?  @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  isActive  Boolean  @default(true)
+
+  wallet               Wallet?
+  sessions             Session[]
+  verifications        IdentityVerification[] @relation("VerificationOwner")
+  reviewedVerifications IdentityVerification[] @relation("VerificationReviewer")
+
+  bookings          Booking[] @relation("BookingCustomer")
+  reviewedBookings  Booking[] @relation("BookingReviewer")
+  deliveredBookings Booking[] @relation("BookingDeliverer")
+  inspectedBookings Booking[] @relation("BookingInspector")
+}
+
+model Session {
+  id         Int       @id @default(autoincrement())
+  userId     Int    
+  deviceType String?
+  ipAddress  String?
+  loginTime  DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt  DateTime  @db.Timestamptz(6)
+  revokedAt  DateTime? @db.Timestamptz(6)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+ @@index([userId, revokedAt])
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  sessionId Int    
+  tokenHash String    @unique
+  usedAt    DateTime? @db.Timestamptz(6)
+  expiresAt DateTime  @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, usedAt])
+}
+
+model IdentityVerification {
+  id           Int                @id @default(autoincrement())
+  userId       Int             
+  imagePath    String
+  status       VerificationStatus @default(PENDING)
+  reviewedById Int?            
+  reviewedAt   DateTime?          @db.Timestamptz(6)
+  rejectReason String?
+  createdAt    DateTime           @default(now()) @db.Timestamptz(6)
+
+  user       User  @relation("VerificationOwner", fields: [userId], references: [id])
+  reviewedBy User? @relation("VerificationReviewer", fields: [reviewedById], references: [id])
+
+  @@index([userId, status])
+}
+
+// ===================== Wallet =====================
+
+model Wallet {
+  id               Int     @id @default(autoincrement())
+  userId           Int  @unique 
+  availableBalance Decimal @default(0) @db.Decimal(12, 2)
+  heldBalance      Decimal @default(0) @db.Decimal(12, 2)
+
+  user         User                @relation(fields: [userId], references: [id])
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id        Int                   @id @default(autoincrement())
+  walletId  Int                
+  bookingId Int?               
+  type      WalletTransactionType
+  amount    Decimal               @db.Decimal(12, 2)
+  createdAt DateTime              @default(now()) @db.Timestamptz(6)
+
+  wallet  Wallet   @relation(fields: [walletId], references: [id])
+  booking Booking? @relation(fields: [bookingId], references: [id])
+
+  @@index([walletId])
+  @@index([bookingId])
+}
+
+// ===================== Catalog =====================
+
+model EventType {
+  id       Int     @id @default(autoincrement())
+  name     String  @unique
+  isActive Boolean @default(true)
+
+  bookings Booking[]
+}
+
+model Item {
+  id                       Int     @id @default(autoincrement())
+  name                     String
+  description              String?
+  installationInstructions String?
+  dailyPrice               Decimal @db.Decimal(12, 2)
+  replacementValue         Decimal @db.Decimal(12, 2)
+  deliveryInstallFee       Decimal @default(0) @db.Decimal(12, 2)
+  totalQuantity            Int
+  maintenanceQuantity      Int     @default(0)
+  damagedQuantity          Int     @default(0)
+  isActive                 Boolean @default(true)
+  imagePath                String?
+
+  packageItems    PackageItem[]
+  bookingItems    BookingItem[]
+  inspectionItems InspectionItem[]
+}
+
+model Package {
+  id                       Int     @id @default(autoincrement())
+  name                     String
+  description              String?
+  installationInstructions String?
+  dailyPrice               Decimal @db.Decimal(12, 2)
+  isActive                 Boolean @default(true)
+  imagePath                String?
+  items           PackageItem[]
+  bookingPackages BookingPackage[]
+}
+
+model PackageItem {
+  packageId Int 
+  itemId    Int 
+  quantity  Int
+
+  package Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  item    Item    @relation(fields: [itemId], references: [id])
+
+  @@id([packageId, itemId])
+}
+
+// ===================== Booking =====================
+
+model Booking {
+  id          Int           @id @default(autoincrement())
+  customerId  Int        
+  eventTypeId Int        
+  status      BookingStatus @default(PENDING)
+  startDate   DateTime      @db.Date
+  endDate     DateTime      @db.Date
+  address     String
+  fulfillment Fulfillment
+
+  rentalTotal       Decimal @db.Decimal(12, 2)
+  serviceTotal      Decimal @default(0) @db.Decimal(12, 2)
+  insurancePercent  Decimal @db.Decimal(5, 2)
+  insuranceAmount   Decimal @db.Decimal(12, 2)
+  cancellationFee   Decimal @default(0) @db.Decimal(12, 2)
+  lateDays          Int     @default(0)
+  lateFee           Decimal @default(0) @db.Decimal(12, 2)
+  compensationTotal Decimal @default(0) @db.Decimal(12, 2)
+
+  reviewedById Int?   
+  reviewedAt   DateTime? @db.Timestamptz(6)
+  deliveredById Int?  
+  deliveredAt  DateTime? @db.Timestamptz(6)
+  returnedAt   DateTime? @db.Timestamptz(6)
+  inspectedById Int?  
+  inspectedAt  DateTime? @db.Timestamptz(6)
+  cancelledAt  DateTime? @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  customer  User      @relation("BookingCustomer", fields: [customerId], references: [id])
+  eventType EventType @relation(fields: [eventTypeId], references: [id])
+  reviewedBy  User?   @relation("BookingReviewer", fields: [reviewedById], references: [id])
+  deliveredBy User?   @relation("BookingDeliverer", fields: [deliveredById], references: [id])
+  inspectedBy User?   @relation("BookingInspector", fields: [inspectedById], references: [id])
+
+  packages     BookingPackage[]
+  items        BookingItem[]
+  inspections  InspectionItem[]
+  transactions WalletTransaction[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([startDate, endDate])
+}
+
+model BookingPackage {
+  id            Int     @id @default(autoincrement())
+  bookingId     Int  
+  packageId     Int  
+  priceSnapshot Decimal @db.Decimal(12, 2)
+
+  booking Booking       @relation(fields: [bookingId], references: [id])
+  package Package       @relation(fields: [packageId], references: [id])
+  items   BookingItem[]
+
+  @@index([bookingId])
+}
+
+model BookingItem {
+  id               Int     @id @default(autoincrement())
+  bookingId        Int  
+  itemId           Int  
+  bookingPackageId Int? 
+  quantity         Int
+  priceSnapshot    Decimal @db.Decimal(12, 2)
+
+  booking        Booking         @relation(fields: [bookingId], references: [id])
+  item           Item            @relation(fields: [itemId], references: [id])
+  bookingPackage BookingPackage? @relation(fields: [bookingPackageId], references: [id])
+
+  @@index([bookingId])
+  @@index([itemId])
+}
+
+model InspectionItem {
+  id                 Int     @id @default(autoincrement())
+  bookingId          Int  
+  itemId             Int  
+  okQuantity         Int     @default(0)
+  damagedQuantity    Int     @default(0)
+  missingQuantity    Int     @default(0)
+  compensationAmount Decimal @default(0) @db.Decimal(12, 2)
+  notes              String?
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  item    Item    @relation(fields: [itemId], references: [id])
+
+  @@unique([bookingId, itemId])
+}
