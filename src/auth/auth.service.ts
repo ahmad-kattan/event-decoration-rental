@@ -37,7 +37,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-  ) {}
+  ) { }
 
   async register(dto: RegisterDto) {
     const email = dto.email.trim().toLowerCase();
@@ -347,8 +347,14 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
+    const last = await this.prisma.identityVerification.findFirst({
+      where: { userId },
+      orderBy: { id: 'desc' },
+      select: { status: true },
+    });
 
-    return user;
+
+    return { ...user, verificationStatus: last?.status ?? 'NONE' };
   }
 
   async listSessions(userId: number, currentSessionId: number) {

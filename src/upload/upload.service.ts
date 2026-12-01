@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { fileTypeFromBuffer } from 'file-type';
 import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import { isAbsolute, normalize, relative, resolve } from 'node:path';
+import { isAbsolute, join, normalize, relative, resolve } from 'node:path';
 
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -176,4 +176,11 @@ export class UploadService implements OnModuleInit {
 
     return cleaned;
   }
+
+  resolvePath(relativePath: string, visibility: 'public' | 'private'): string {
+  if (relativePath.includes('..') || isAbsolute(relativePath)) {
+    throw new BadRequestException('مسار غير صالح');
+  }
+  return join(this.uploadsDir, visibility, relativePath); // uploadsDir = جذر الرفع عندك
+}
 }

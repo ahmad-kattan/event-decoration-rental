@@ -12,6 +12,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { UploadModule } from './upload/upload.module.js';
 import { UsersModule } from './users/users.module.js';
 import { WalletModule } from './wallet/wallet.module.js';
+import { VerificationModule } from './verification/verification.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -39,6 +40,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     EventTypesModule,
     ItemsModule,
     PackagesModule,
+    VerificationModule,
   ],
   controllers: [],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
