@@ -102,7 +102,8 @@ model RefreshToken {
 model IdentityVerification {
   id           Int                @id @default(autoincrement())
   userId       Int             
-  imagePath    String
+  frontImagePath String
+  backImagePath  String
   status       VerificationStatus @default(PENDING)
   reviewedById Int?            
   reviewedAt   DateTime?          @db.Timestamptz(6)

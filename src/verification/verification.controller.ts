@@ -3,18 +3,23 @@ import {
   Controller,
   Get,
   Param,
+  ParseEnumPipe,
   ParseIntPipe,
   Patch,
   Post,
   Query,
   Res,
   UploadedFile,
+  UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiOperation,
+  ApiParam,
   ApiProduces,
   ApiResponse,
   ApiTags,
@@ -27,7 +32,7 @@ import type { AuthUser } from '../common/type/auth-user.type.js';
 import { Role } from '../generated/prisma/enums.js';
 import { imageMulterOptions } from '../upload/image-upload.config.js';
 
-import { VerificationService } from './verification.service.js';
+import { IdImageSide, VerificationService } from './verification.service.js';
 import { QueryVerificationDto } from './dto/query_verification.dto.js';
 import { RejectVerificationDto } from './dto/reject_verification.dto.js';
 
@@ -41,28 +46,60 @@ export class VerificationController {
 
   @Post()
   @Auth(Role.CUSTOMER)
-  @UseInterceptors(FileInterceptor('image', imageMulterOptions))
-  @ApiFileUpload('image', { fileDescription: 'ID image (JPEG/PNG/WebP)' })
+  @UseInterceptors(
+    FileFieldsInterceptor(
+      [
+        { name: 'front', maxCount: 1 },
+        { name: 'back', maxCount: 1 },
+      ],
+      imageMulterOptions,
+    ),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['front', 'back'],
+      properties: {
+        front: {
+          type: 'string',
+          format: 'binary',
+          description: 'ID front side (JPEG/PNG/WebP)',
+        },
+        back: {
+          type: 'string',
+          format: 'binary',
+          description: 'ID back side (JPEG/PNG/WebP)',
+        },
+      },
+    },
+  })
   @ApiOperation({
     summary: 'Submit an identity verification request',
     description:
       'Customers only. Creates a PENDING request waiting for staff review. ' +
-      'The image is stored privately and is only visible to staff. ' +
+      'Both sides of the ID (front and back) are required. ' +
+      'The images are stored privately and are only visible to staff. ' +
       'Not allowed if the account is already verified or a request is already pending.',
   })
   @ApiResponse({ status: 201, description: 'Request created (PENDING)' })
-  @ApiResponse({ status: 400, description: 'Image required or invalid' })
+  @ApiResponse({
+    status: 400,
+    description: 'Front or back image missing or invalid',
+  })
   @ApiResponse({
     status: 409,
     description: 'Account already verified or a request is already pending',
   })
   submit(
     @CurrentUser() user: AuthUser,
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFiles()
+    files:
+      | { front?: Express.Multer.File[]; back?: Express.Multer.File[] }
+      | undefined,
   ) {
-    return this.verificationService.submit(user.userId, file);
+    return this.verificationService.submit(user.userId, files);
   }
-
   @Get('me')
   @Auth(Role.CUSTOMER)
   @ApiOperation({
@@ -90,25 +127,28 @@ export class VerificationController {
     return this.verificationService.list(query);
   }
 
-  @Get(':id/image')
+  @Get(':id/image/:side')
   @Auth(Role.EMPLOYEE, Role.ADMIN)
   @ApiProduces('image/jpeg', 'image/png', 'image/webp')
+  @ApiParam({ name: 'side', enum: IdImageSide })
   @ApiOperation({
-    summary: 'View the ID image of a request',
+    summary: 'View one side of the ID image',
     description:
-      'Streams the private image file. Staff only, never cached (Cache-Control: private, no-store).',
+      'Streams the private image file (side = front or back). Staff only, never cached (Cache-Control: private, no-store).',
   })
   @ApiResponse({ status: 200, description: 'Image file' })
+  @ApiResponse({ status: 400, description: 'side must be front or back' })
   @ApiResponse({ status: 404, description: 'Request or image file not found' })
   image(
     @Param('id', ParseIntPipe) id: number,
+    @Param('side', new ParseEnumPipe(IdImageSide)) side: IdImageSide,
     @Res({ passthrough: true }) res: Response,
   ) {
     res.set({
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     });
-    return this.verificationService.getImage(id);
+    return this.verificationService.getImage(id, side);
   }
 
   @Patch(':id/approve')

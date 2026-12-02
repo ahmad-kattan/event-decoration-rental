@@ -13,6 +13,16 @@ import { UploadService } from '../upload/upload.service.js';
 import { VerificationStatus } from '../generated/prisma/enums.js';
 import { QueryVerificationDto } from './dto/query_verification.dto.js';
 
+export enum IdImageSide {
+  FRONT = 'front',
+  BACK = 'back',
+}
+
+export interface IdImageFiles {
+  front?: Express.Multer.File[];
+  back?: Express.Multer.File[];
+}
+
 const MIME_BY_EXT: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -36,9 +46,13 @@ export class VerificationService {
 
   // ---------- Customer ----------
 
-  async submit(userId: number, file?: Express.Multer.File) {
-    if (!file) {
-      throw new BadRequestException('Image is required');
+   async submit(userId: number, files?: IdImageFiles) {
+    const front = files?.front?.[0];
+    const back = files?.back?.[0];
+    if (!front || !back) {
+      throw new BadRequestException(
+        'Both front and back ID images are required',
+      );
     }
 
     // Check before writing any file to disk
@@ -46,19 +60,14 @@ export class VerificationService {
       where: {
         userId,
         status: {
-          in: [
-            VerificationStatus.PENDING,
-            VerificationStatus.APPROVED,
-          ],
+          in: [VerificationStatus.PENDING, VerificationStatus.APPROVED],
         },
       },
       select: { status: true },
     });
 
     if (existing?.status === VerificationStatus.APPROVED) {
-      throw new ConflictException(
-        'Your account is already verified',
-      );
+      throw new ConflictException('Your account is already verified');
     }
 
     if (existing?.status === VerificationStatus.PENDING) {
@@ -67,26 +76,24 @@ export class VerificationService {
       );
     }
 
-    const imagePath = await this.uploads.save(
-      file,
-      'private',
-      'identity',
-    );
+    let frontImagePath: string | undefined;
+    let backImagePath: string | undefined;
 
     try {
-      const record = await this.prisma.identityVerification.create({
-        data: { userId, imagePath },
+      frontImagePath = await this.uploads.save(front, 'private', 'identity');
+      backImagePath = await this.uploads.save(back, 'private', 'identity');
+
+      return await this.prisma.identityVerification.create({
+        data: { userId, frontImagePath, backImagePath },
         select: {
           id: true,
           status: true,
           createdAt: true,
         },
       });
-
-      return record;
     } catch (err: any) {
-      // Cleanup: do not leave an orphan file
-      await this.uploads.delete(imagePath, 'private');
+      // Cleanup: do not leave orphan files
+      await this.removeFiles([frontImagePath, backImagePath]);
 
       // P2002 = partial unique index violation (concurrent requests)
       if (err?.code === 'P2002') {
@@ -177,37 +184,34 @@ export class VerificationService {
     };
   }
 
-  async getImage(id: number) {
+    async getImage(id: number, side: IdImageSide) {
     const record = await this.prisma.identityVerification.findUnique({
       where: { id },
-      select: { imagePath: true },
+      select: { frontImagePath: true, backImagePath: true },
     });
 
     if (!record) {
-      throw new NotFoundException(
-        'Verification request not found',
-      );
+      throw new NotFoundException('Verification request not found');
     }
 
-    const absolutePath = this.uploads.resolvePath(
-      record.imagePath,
-      'private',
-    );
+    const relativePath =
+      side === IdImageSide.FRONT
+        ? record.frontImagePath
+        : record.backImagePath;
+
+    const absolutePath = this.uploads.resolvePath(relativePath, 'private');
 
     if (!existsSync(absolutePath)) {
-      throw new NotFoundException(
-        'Verification image file not found',
-      );
+      throw new NotFoundException('Verification image file not found');
     }
 
     const contentType =
       MIME_BY_EXT[extname(absolutePath).toLowerCase()] ??
       'application/octet-stream';
 
-    return new StreamableFile(
-      createReadStream(absolutePath),
-      { type: contentType },
-    );
+    return new StreamableFile(createReadStream(absolutePath), {
+      type: contentType,
+    });
   }
 
   approve(id: number, reviewerId: number) {
@@ -283,14 +287,28 @@ export class VerificationService {
   }
 
   // Never return imagePath; only return the protected endpoint URL
+   // Never return the file paths; only return the protected endpoint URLs
   private toResponse<
-    T extends { id: number; imagePath: string },
+    T extends { id: number; frontImagePath: string; backImagePath: string },
   >(record: T) {
-    const { imagePath: _omit, ...rest } = record;
+    const {
+      frontImagePath: _front,
+      backImagePath: _back,
+      ...rest
+    } = record;
 
     return {
       ...rest,
-      imageUrl: `/verification/${record.id}/image`,
+      frontImageUrl: `/verification/${record.id}/image/front`,
+      backImageUrl: `/verification/${record.id}/image/back`,
     };
+  }
+
+  private async removeFiles(paths: (string | undefined)[]) {
+    await Promise.allSettled(
+      paths
+        .filter((p): p is string => !!p)
+        .map((p) => this.uploads.delete(p, 'private')),
+    );
   }
 }

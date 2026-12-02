@@ -72,10 +72,16 @@ export class VerificationItemDto {
   createdAt: Date;
 
   @ApiProperty({
-    example: '/verification/12/image',
-    description: 'رابط الصورة المحمي (يحتاج توكن موظف أو أدمن)',
+    example: '/verification/12/image/front',
+    description: 'رابط صورة الوجه الأمامي المحمي (يحتاج توكن موظف أو أدمن)',
   })
-  imageUrl: string;
+  frontImageUrl: string;
+
+  @ApiProperty({
+    example: '/verification/12/image/back',
+    description: 'رابط صورة الوجه الخلفي المحمي (يحتاج توكن موظف أو أدمن)',
+  })
+  backImageUrl: string;
 
   @ApiProperty({ type: VerificationUserDto })
   user: VerificationUserDto;

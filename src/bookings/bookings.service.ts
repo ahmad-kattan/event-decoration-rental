@@ -38,6 +38,10 @@ const BOOKING_INCLUDE = {
       },
     },
   },
+  inspections: {
+    orderBy: { id: 'asc' },
+    include: { item: { select: { id: true, name: true } } },
+  },
 } satisfies Prisma.BookingInclude;
 
 const LIST_SELECT = {
@@ -370,6 +374,8 @@ export class BookingsService {
         insuranceAmount: b.insuranceAmount.toFixed(2),
         heldTotal: total.toFixed(2),
         cancellationFee: b.cancellationFee.toFixed(2),
+         lateDays: b.lateDays,
+        lateFee: b.lateFee.toFixed(2),
       },
       items: b.items.map((bi) => ({
         itemId: bi.itemId,
@@ -386,6 +392,15 @@ export class BookingsService {
           name: bi.item.name,
           quantity: bi.quantity,
         })),
+      })),
+      inspections: b.inspections.map((i) => ({
+        itemId: i.itemId,
+        name: i.item.name,
+        okQuantity: i.okQuantity,
+        damagedQuantity: i.damagedQuantity,
+        missingQuantity: i.missingQuantity,
+        compensationAmount: i.compensationAmount.toFixed(2),
+        notes: i.notes,
       })),
       reviewedAt: b.reviewedAt,
       deliveredAt: b.deliveredAt,

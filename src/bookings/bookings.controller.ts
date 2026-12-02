@@ -11,6 +11,7 @@ import { BookingsService } from './bookings.service.js';
 import { ListBookingsQueryDto } from './dto/list-bookings-query.dto.js';
 import { RejectBookingDto } from './dto/reject-booking.dto.js';
 import { BookingsWorkflowService } from './bookings-workflow.service.js';
+import { InspectBookingDto } from './dto/inspect-booking.dto.js';
 
 @ApiTags('Bookings')
 @ApiBearerAuth()
@@ -140,5 +141,52 @@ export class BookingsController {
   @ApiResponse({ status: 409, description: 'Invalid status transition' })
   cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.workflowService.cancel(id, user);
+  }
+
+    @Patch(':id/deliver')
+  @Auth(Role.EMPLOYEE, Role.ADMIN)
+  @ApiOperation({
+    summary: 'Hand over the booking to the customer',
+    description:
+      'ACCEPTED to IN_PROGRESS. Charges rental and service fees to the company wallet. The insurance stays held.',
+  })
+  @ApiResponse({ status: 200, description: 'Booking delivered and rent charged' })
+  @ApiResponse({ status: 404, description: 'Booking not found' })
+  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  deliver(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.workflowService.deliver(id, user);
+  }
+
+  @Patch(':id/return')
+  @Auth(Role.EMPLOYEE, Role.ADMIN)
+  @ApiOperation({
+    summary: 'Mark the booking as returned',
+    description:
+      'IN_PROGRESS to RETURNED. Calculates late days and late fee. The fee is deducted from the insurance later, at settlement.',
+  })
+  @ApiResponse({ status: 200, description: 'Booking returned with late fee details' })
+  @ApiResponse({ status: 404, description: 'Booking not found' })
+  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  markReturned(@Param('id', ParseIntPipe) id: number) {
+    return this.workflowService.markReturned(id);
+  }
+
+    @Patch(':id/inspect')
+  @Auth(Role.EMPLOYEE, Role.ADMIN)
+  @ApiOperation({
+    summary: 'Inspect returned items, settle the insurance and close the booking',
+    description:
+      'RETURNED to COMPLETED in one transaction. Records the inspection, updates stock (damaged and missing), deducts compensation and late fee from the insurance (capped at the insurance amount) and refunds the rest.',
+  })
+  @ApiResponse({ status: 200, description: 'Booking completed with settlement details' })
+  @ApiResponse({ status: 400, description: 'Inspection does not match the booked items' })
+  @ApiResponse({ status: 404, description: 'Booking not found' })
+  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  inspect(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: InspectBookingDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.workflowService.inspect(id, user, dto);
   }
 }
