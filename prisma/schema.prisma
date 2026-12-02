@@ -214,7 +214,7 @@ model Booking {
   lateDays          Int     @default(0)
   lateFee           Decimal @default(0) @db.Decimal(12, 2)
   compensationTotal Decimal @default(0) @db.Decimal(12, 2)
-
+  rejectReason String?
   reviewedById Int?   
   reviewedAt   DateTime? @db.Timestamptz(6)
   deliveredById Int?  
