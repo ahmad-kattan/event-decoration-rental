@@ -14,6 +14,7 @@ import { UsersModule } from './users/users.module.js';
 import { WalletModule } from './wallet/wallet.module.js';
 import { VerificationModule } from './verification/verification.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -42,7 +43,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ItemsModule,
     PackagesModule,
     VerificationModule,
-    BookingsModule
+    BookingsModule,
+    DashboardModule
   ],
   controllers: [],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
