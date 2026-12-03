@@ -30,7 +30,7 @@ import { ApiFileUpload } from '../common/decorators/api-file-upload.decorator.js
 import { CurrentUser } from '../common/decorators/index.js';
 import type { AuthUser } from '../common/type/auth-user.type.js';
 import { Role } from '../generated/prisma/enums.js';
-import { imageMulterOptions } from '../upload/image-upload.config.js';
+import { identityImagesMulterOptions, imageMulterOptions } from '../upload/image-upload.config.js';
 
 import { IdImageSide, VerificationService } from './verification.service.js';
 import { QueryVerificationDto } from './dto/query_verification.dto.js';
@@ -46,13 +46,13 @@ export class VerificationController {
 
   @Post()
   @Auth(Role.CUSTOMER)
-  @UseInterceptors(
+ @UseInterceptors(
     FileFieldsInterceptor(
       [
         { name: 'front', maxCount: 1 },
         { name: 'back', maxCount: 1 },
       ],
-      imageMulterOptions,
+      identityImagesMulterOptions,
     ),
   )
   @ApiConsumes('multipart/form-data')

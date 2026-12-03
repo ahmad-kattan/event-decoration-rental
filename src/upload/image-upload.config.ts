@@ -31,3 +31,7 @@ export function createImageMulterOptions() {
 }
 
 export const imageMulterOptions = createImageMulterOptions();
+export const identityImagesMulterOptions = {
+  ...imageMulterOptions,
+  limits: { ...imageMulterOptions.limits, files: 2 },
+};
