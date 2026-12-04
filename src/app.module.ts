@@ -31,6 +31,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         UPLOADS_DIR: Joi.string().default('./uploads'),
         BASE_URL: Joi.string().uri().required(),
         MAX_IMAGE_SIZE_MB: Joi.number().positive().default(5),
+        INSURANCE_PERCENT: Joi.number().positive().default(20),
+        CANCEL_FEE_PERCENT: Joi.number().positive().default(10),
+        LATE_FEE_PERCENT_PER_DAY:Joi.number().positive().default(2),
+        LOW_STOCK_THRESHOLD:Joi.number().positive().default(2)
+
+
       }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),

@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
-import { Role } from '../generated/prisma/enums.js';
+import { BookingStatus, Role } from '../generated/prisma/enums.js';
 import type { AuthUser } from '../common/type/auth-user.type.js';
 import { buildPaginationMeta } from '../common/utils/pagination.util.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -12,6 +12,8 @@ import { UploadService } from '../upload/upload.service.js';
 import { CreateItemDto } from './dto/create-item.dto.js';
 import { QueryItemDto } from './dto/query-item.dto.js';
 import { UpdateItemDto } from './dto/update-item.dto.js';
+import { peakConcurrentQuantity } from './reserved-peak.util.js';
+import { ACTIVE_BOOKING_STATUSES } from '../bookings/availability/availability.service.js';
 
 const ITEM_SELECT = {
   id: true,
@@ -29,6 +31,12 @@ const ITEM_SELECT = {
 } satisfies Prisma.ItemSelect;
 
 type ItemRow = Prisma.ItemGetPayload<{ select: typeof ITEM_SELECT }>;
+
+/** Bookings that still hold stock even after their endDate (late returns). */
+const HOLDING_STATUSES: BookingStatus[] = [
+  BookingStatus.IN_PROGRESS,
+  BookingStatus.RETURNED,
+];
 
 @Injectable()
 export class ItemsService {
@@ -90,7 +98,7 @@ export class ItemsService {
     const maintenanceQuantity = dto.maintenanceQuantity ?? 0;
     const damagedQuantity = dto.damagedQuantity ?? 0;
 
-    await this.assertQuantitiesValid(
+     this.assertQuantitiesValid(
       dto.totalQuantity,
       maintenanceQuantity,
       damagedQuantity,
@@ -115,59 +123,82 @@ export class ItemsService {
     return this.toResponse(item, user.role);
   }
 
-  async update(id: number, dto: UpdateItemDto, user: AuthUser) {
-    const item = await this.prisma.item.findUnique({
-      where: { id },
-      select: ITEM_SELECT,
-    });
+   async update(id: number, dto: UpdateItemDto, user: AuthUser) {
+    const quantitiesChanged =
+      dto.totalQuantity !== undefined ||
+      dto.maintenanceQuantity !== undefined ||
+      dto.damagedQuantity !== undefined;
 
-    if (!item) {
-      throw new NotFoundException('Item not found');
-    }
+    const updated = await this.prisma.$transaction(async (tx) => {
+      // Same row lock that booking creation uses, so the two cannot race
+      const locked = await tx.$queryRaw<{ id: number }[]>`
+        SELECT id FROM "Item" WHERE id = ${id} FOR UPDATE
+      `;
+      if (locked.length === 0) {
+        throw new NotFoundException('Item not found');
+      }
 
-    const totalQuantity = dto.totalQuantity ?? item.totalQuantity;
-    const maintenanceQuantity =
-      dto.maintenanceQuantity ?? item.maintenanceQuantity;
-    const damagedQuantity = dto.damagedQuantity ?? item.damagedQuantity;
+      const item = await tx.item.findUniqueOrThrow({
+        where: { id },
+        select: ITEM_SELECT,
+      });
 
-    await this.assertQuantitiesValid(
-      totalQuantity,
-      maintenanceQuantity,
-      damagedQuantity,
-      id,
-    );
+      if (quantitiesChanged) {
+        const totalQuantity = dto.totalQuantity ?? item.totalQuantity;
+        const maintenanceQuantity =
+          dto.maintenanceQuantity ?? item.maintenanceQuantity;
+        const damagedQuantity = dto.damagedQuantity ?? item.damagedQuantity;
 
-    const updated = await this.prisma.item.update({
-      where: { id },
-      data: {
-        ...(dto.name !== undefined ? { name: dto.name } : {}),
-        ...(dto.description !== undefined
-          ? { description: dto.description }
-          : {}),
-        ...(dto.installationInstructions !== undefined
-          ? { installationInstructions: dto.installationInstructions }
-          : {}),
-        ...(dto.dailyPrice !== undefined
-          ? { dailyPrice: new Prisma.Decimal(dto.dailyPrice) }
-          : {}),
-        ...(dto.replacementValue !== undefined
-          ? { replacementValue: new Prisma.Decimal(dto.replacementValue) }
-          : {}),
-        ...(dto.deliveryInstallFee !== undefined
-          ? { deliveryInstallFee: new Prisma.Decimal(dto.deliveryInstallFee) }
-          : {}),
-        ...(dto.totalQuantity !== undefined
-          ? { totalQuantity: dto.totalQuantity }
-          : {}),
-        ...(dto.maintenanceQuantity !== undefined
-          ? { maintenanceQuantity: dto.maintenanceQuantity }
-          : {}),
-        ...(dto.damagedQuantity !== undefined
-          ? { damagedQuantity: dto.damagedQuantity }
-          : {}),
-        ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-      },
-      select: ITEM_SELECT,
+        this.assertQuantitiesValid(
+          totalQuantity,
+          maintenanceQuantity,
+          damagedQuantity,
+        );
+
+        const currentUsable =
+          item.totalQuantity - item.maintenanceQuantity - item.damagedQuantity;
+        const newUsable = totalQuantity - maintenanceQuantity - damagedQuantity;
+
+        // Only a decrease can break existing reservations
+        if (newUsable < currentUsable) {
+          await this.assertNotBelowReserved(tx, id, newUsable);
+        }
+      }
+
+      return tx.item.update({
+        where: { id },
+        data: {
+          ...(dto.name !== undefined ? { name: dto.name } : {}),
+          ...(dto.description !== undefined
+            ? { description: dto.description }
+            : {}),
+          ...(dto.installationInstructions !== undefined
+            ? { installationInstructions: dto.installationInstructions }
+            : {}),
+          ...(dto.dailyPrice !== undefined
+            ? { dailyPrice: new Prisma.Decimal(dto.dailyPrice) }
+            : {}),
+          ...(dto.replacementValue !== undefined
+            ? { replacementValue: new Prisma.Decimal(dto.replacementValue) }
+            : {}),
+          ...(dto.deliveryInstallFee !== undefined
+            ? {
+                deliveryInstallFee: new Prisma.Decimal(dto.deliveryInstallFee),
+              }
+            : {}),
+          ...(dto.totalQuantity !== undefined
+            ? { totalQuantity: dto.totalQuantity }
+            : {}),
+          ...(dto.maintenanceQuantity !== undefined
+            ? { maintenanceQuantity: dto.maintenanceQuantity }
+            : {}),
+          ...(dto.damagedQuantity !== undefined
+            ? { damagedQuantity: dto.damagedQuantity }
+            : {}),
+          ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+        },
+        select: ITEM_SELECT,
+      });
     });
 
     return this.toResponse(updated, user.role);
@@ -234,30 +265,68 @@ export class ItemsService {
     return this.toResponse(updated, user.role);
   }
 
-  async getMaxReservedQuantity(_itemId: number): Promise<number> {
-    // TODO: ربطها بخطوة الحجز (مجموع الكميات المحجوزة النشطة على هالـ item)
-    return 0;
+   /** Most units of this item reserved at the same time by bookings that still hold stock. */
+  async getMaxReservedQuantity(
+    itemId: number,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<number> {
+    const now = new Date();
+    const today = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    );
+
+    const bookings = await db.booking.findMany({
+      where: {
+        status: { in: ACTIVE_BOOKING_STATUSES },
+        items: { some: { itemId } },
+        OR: [
+          { endDate: { gte: today } },
+          { status: { in: HOLDING_STATUSES } },
+        ],
+      },
+      select: {
+        status: true,
+        startDate: true,
+        endDate: true,
+        items: { where: { itemId }, select: { quantity: true } },
+      },
+    });
+
+    return peakConcurrentQuantity(
+      bookings.map((b) => ({
+        start: b.startDate,
+        // A late booking still holds the stock today
+        end:
+          HOLDING_STATUSES.includes(b.status) && b.endDate < today
+            ? today
+            : b.endDate,
+        quantity: b.items.reduce((sum, i) => sum + i.quantity, 0),
+      })),
+    );
   }
 
-  private async assertQuantitiesValid(
+  private assertQuantitiesValid(
     total: number,
     maintenance: number,
     damaged: number,
-    itemId?: number,
   ) {
     if (maintenance + damaged > total) {
       throw new BadRequestException(
         'maintenanceQuantity + damagedQuantity cannot exceed totalQuantity',
       );
     }
+  }
 
-    if (itemId !== undefined) {
-      const maxReserved = await this.getMaxReservedQuantity(itemId);
-      if (total < maxReserved) {
-        throw new BadRequestException(
-          `totalQuantity cannot be less than reserved quantity (${maxReserved})`,
-        );
-      }
+  private async assertNotBelowReserved(
+    tx: Prisma.TransactionClient,
+    itemId: number,
+    newUsable: number,
+  ) {
+    const peak = await this.getMaxReservedQuantity(itemId, tx);
+    if (newUsable < peak) {
+      throw new BadRequestException(
+        `Usable quantity (total - maintenance - damaged) cannot be lower than ${peak}, the most units reserved at the same time by active bookings`,
+      );
     }
   }
 

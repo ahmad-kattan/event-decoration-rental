@@ -1,118 +1,343 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Event Decoration Rental System
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend for a company that rents out event decorations and supplies (single items and ready-made packages) for a fixed period, takes them back, and rents them out again. Nothing is sold.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+It covers the full rental cycle: catalog, stock availability, bookings, a wallet-based payment flow, delivery and return, insurance, late fees, compensation for damaged or missing items, and one-time customer identity verification.
 
-## Description
+## Tech stack
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **NestJS 12** (TypeScript, ESM)
+- **Prisma 7** with **PostgreSQL** (`@prisma/adapter-pg`)
+- **JWT** authentication with rotating refresh tokens (Passport)
+- **class-validator / class-transformer** for DTO validation, **Joi** for environment validation
+- **Swagger (OpenAPI)** for interactive API docs
+- **Vitest** for tests
 
-## Project setup
+## Features
 
-```bash
-$ npm install
-```
+- Authentication with sessions: register, login, refresh (rotation and reuse detection), logout, logout from other devices, list and revoke sessions
+- Roles: `CUSTOMER`, `EMPLOYEE`, `ADMIN`
+- Catalog: event types, items (with stock quantities and images) and packages (bundles of items)
+- One-time identity verification per account (front and back of the ID), reviewed by staff
+- Price quote and availability check before booking
+- Booking requests with stock locking, so two customers cannot book the same last unit
+- Mock wallet: top-up, hold, release, charges, full transaction history
+- Staff workflow: accept or reject, deliver, mark returned, inspect and settle
+- Insurance, cancellation fee, late fee and compensation, all settled through the wallet
+- Dashboards for customers, employees and admins
 
-## Compile and run the project
+## Getting started
 
-```bash
-# development
-$ npm run start
+### Prerequisites
 
-# watch mode
-$ npm run start:dev
+- A current Node.js LTS
+- PostgreSQL
 
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+### Setup
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+git clone <repository-url>
+cd event-decoration-rental
+npm install
 ```
 
-## Deployment
+Create a `.env` file in the project root (see [Environment variables](#environment-variables) for the full list):
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```env
+DATABASE_URL=postgresql://user:password@localhost:5432/event_rental
+JWT_SECRET=change-me
+JWT_EXPIRES_IN=15m
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=change-me-please
+BASE_URL=http://localhost:3000
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Then:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma generate
+npx prisma migrate dev      # creates the tables
+npx prisma db seed          # creates the admin account (see Seeding)
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The server listens on port `3000`. All API routes are served under the `/api` prefix, and uploaded catalog images under `/files` (outside the prefix). The interactive Swagger docs are available at `<swagger-path>`.
 
-## Observability
+### Seeding
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+`npx prisma db seed` runs `prisma/seed.ts` (configured in `prisma.config.ts`). It is safe to run more than once. It creates:
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+- **The ADMIN account** from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, together with its wallet. This wallet is the **company wallet**: it receives rent, fees, late fees and compensation. Without it, delivering a booking, charging a cancellation fee or settling an inspection fails with `Company wallet missing`. If the account already exists it is kept as `ADMIN` and re-activated, but its password is not changed. Keep a single `ADMIN` account, because the company wallet is looked up as the wallet of the admin user.
+- **A demo customer** (`customer@example.com` / `Customer123!`) with an empty wallet, for trying the customer flow. Change or remove it before exposing a real deployment.
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+After seeding, log in as the admin and create employees, then event types, items and packages.
 
-This project is already instrumented. Create a free account at [observe.nestjs.com](https://observe.nestjs.com), add an application, and paste the generated app key and secret into the `ObserveModule.forRoot()` call in `src/app.module.ts`.
+### Scripts
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+| Script | Purpose |
+|---|---|
+| `npm run start:dev` | Run with file watching |
+| `npm run build` | Compile to `dist/` |
+| `npm run lint` | Lint with oxlint |
+| `npm test` | Run unit tests (Vitest) |
+| `npm run test:cov` | Tests with coverage |
+| `npm run test:e2e` | End-to-end tests |
 
-## Resources
+## Environment variables
 
-Check out a few resources that may come in handy when working with NestJS:
+The variables marked as required are validated at startup (Joi): the app does not start without them.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Variable | Required | Description | Default |
+|---|---|---|---|
+| `DATABASE_URL` | yes | PostgreSQL connection string | none |
+| `JWT_SECRET` | yes | Secret used to sign access tokens | none |
+| `JWT_EXPIRES_IN` | yes | Access token lifetime, for example `15m` | none |
+| `ADMIN_EMAIL` | yes | Email of the admin account created by the seed | none |
+| `ADMIN_PASSWORD` | yes | Password of the admin account (at least 6 characters) | none |
+| `BASE_URL` | yes | Public URL of the API, used to build image URLs (`<BASE_URL>/files/...`) | none |
+| `UPLOADS_DIR` | no | Directory where uploaded files are stored | `./uploads` |
+| `MAX_IMAGE_SIZE_MB` | no | Maximum size of an uploaded image | `5` |
+| `CORS_ORIGINS` | no | Comma-separated list of allowed front-end origins | `http://localhost:5173` |
+| `INSURANCE_PERCENT` | no | Insurance as a percentage of the rental total. Copied into each booking when it is created | `20` |
+| `CANCEL_FEE_PERCENT` | no | Cancellation fee (percentage of the rental total) when an `ACCEPTED` booking is cancelled | `10` |
+| `LATE_FEE_PERCENT_PER_DAY` | no | Late fee per late day (percentage of the rental total) | `2` |
+| `LOW_STOCK_THRESHOLD` | no | Items with this many units or fewer available today appear in the employee dashboard | `2` |
 
-## Support
+The three percentage variables must be positive and at most 100 (a value above 100 makes the request that uses it fail with a 500). `LOW_STOCK_THRESHOLD` must be a positive integer.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Deploying on Railway
 
-## Stay in touch
+1. Create a Railway project and add a **PostgreSQL** database.
+2. Add the repository as a service. In its **Networking** settings, generate a public domain.
+3. Set the service variables:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (replace `Postgres` with the name of your database service) |
+   | `JWT_SECRET` | a long random string |
+   | `JWT_EXPIRES_IN` | for example `15m` |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin account for the seed |
+   | `BASE_URL` | `https://<your-app>.up.railway.app` (the domain from step 2) |
+   | `CORS_ORIGINS` | the origin(s) of your front end, comma-separated |
+   | `UPLOADS_DIR` | `/data/uploads` (see step 5) |
+   | `PORT` | `3000` (the port the app listens on, so Railway routes traffic to it) |
 
-## License
+   The business percentages are optional and fall back to their defaults.
+4. Set the **build command**:
+   ```bash
+   npx prisma generate && npm run build
+   ```
+   and the **start command**:
+   ```bash
+   npx prisma migrate deploy && node dist/src/main.js
+   ```
+   Alternatively, put `npx prisma migrate deploy` in Railway's **Pre-deploy command** and keep the start command to `node dist/src/main.js`. Either way, the `prisma` CLI must be available at runtime.
+5. Add a **Volume** to the service and mount it on `/data`. Railway's container disk is ephemeral: without a volume, every uploaded image (including identity documents) is lost on each redeploy.
+6. Run the seed once against the production database, from your machine, using the database's **public** connection URL (the internal URL is only reachable inside Railway):
+   ```bash
+   DATABASE_URL="<public-database-url>" ADMIN_EMAIL="<email>" ADMIN_PASSWORD="<password>" npx prisma db seed
+   ```
+7. Open `https://<your-app>.up.railway.app/<swagger-path>` to verify.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## API overview
+
+Every endpoint is documented in Swagger. Request bodies are validated strictly: unknown fields are rejected with a 400. Money amounts in responses are strings with two decimals (for example `"450.00"`). Errors have this shape:
+
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "message": "Too many files",
+  "timestamp": "2026-12-03T09:32:05.355Z",
+  "path": "/api/verification"
+}
+```
+
+| Module | What it does |
+|---|---|
+| Auth | Register, login, refresh, profile, logout, sessions |
+| Users | Admin creates employees and activates or deactivates accounts |
+| Wallet | Balance, mock top-up, transaction history |
+| Event types | Types of events (wedding, birthday, ...) managed by staff |
+| Items | Catalog items with stock, prices and images |
+| Packages | Bundles of items with a daily price |
+| Verification | ID verification: submit, status, staff review |
+| Bookings | Quote, create, list, view, review, cancel, deliver, return, inspect |
+| Dashboard | Read-only statistics per role |
+
+### Catalog endpoints
+
+| Endpoint | Role | Purpose |
+|---|---|---|
+| `GET /api/items`, `GET /api/items/:id` | Any logged-in user | Browse items (customers see active items and public fields only) |
+| `POST /api/items`, `PATCH /api/items/:id` | Employee, Admin | Create or update an item (`isActive: false` to disable it) |
+| `POST /api/items/:id/image`, `DELETE /api/items/:id/image` | Employee, Admin | Upload, replace or remove the image |
+| `GET /api/packages`, `GET /api/packages/:id` | Any logged-in user | Browse packages (customers see active ones only) |
+| `POST /api/packages`, `PATCH /api/packages/:id` | Employee, Admin | Create or update a package (sending `items` replaces its contents) |
+| `POST /api/packages/:id/image`, `DELETE /api/packages/:id/image` | Employee, Admin | Upload, replace or remove the image |
+| `GET /api/event-types` | Any logged-in user | List event types (customers see active ones only) |
+| `POST /api/event-types`, `PATCH /api/event-types/:id` | Employee, Admin | Create or update an event type |
+
+### Booking endpoints
+
+| Endpoint | Role | Purpose |
+|---|---|---|
+| `POST /api/bookings/quote` | Customer | Price and availability for a selection, without booking |
+| `POST /api/bookings` | Customer | Create a booking request and hold the full amount |
+| `GET /api/bookings/me` | Customer | My bookings (paginated, filter by status and start date) |
+| `GET /api/bookings` | Employee, Admin | All bookings (paginated, filters) |
+| `GET /api/bookings/:id` | Any | Booking details (customers see only their own) |
+| `PATCH /api/bookings/:id/accept` | Employee, Admin | `PENDING` to `ACCEPTED` |
+| `PATCH /api/bookings/:id/reject` | Employee, Admin | `PENDING` to `REJECTED` (optional reason) |
+| `PATCH /api/bookings/:id/cancel` | Customer | Cancel my booking |
+| `PATCH /api/bookings/:id/deliver` | Employee, Admin | `ACCEPTED` to `IN_PROGRESS` |
+| `PATCH /api/bookings/:id/return` | Employee, Admin | `IN_PROGRESS` to `RETURNED` |
+| `PATCH /api/bookings/:id/inspect` | Employee, Admin | Inspect, settle and close: `RETURNED` to `COMPLETED` |
+
+### Verification and dashboard endpoints
+
+| Endpoint | Role | Purpose |
+|---|---|---|
+| `POST /api/verification` | Customer | Submit ID front (`front`) and back (`back`) as multipart form data |
+| `GET /api/verification/me` | Customer | My verification status |
+| `GET /api/verification` | Employee, Admin | List requests (pending by default) |
+| `GET /api/verification/:id/image/:side` | Employee, Admin | View `front` or `back` of the ID (private, never cached) |
+| `PATCH /api/verification/:id/approve` | Employee, Admin | Approve |
+| `PATCH /api/verification/:id/reject` | Employee, Admin | Reject with a reason shown to the customer |
+| `GET /api/dashboard/customer` | Customer | My active bookings and wallet balance |
+| `GET /api/dashboard/employee` | Employee, Admin | Daily operations numbers |
+| `GET /api/dashboard/admin?from&to` | Admin | Revenue, bookings by status, top items, new customers |
+
+## Roles and permissions
+
+| Capability | Customer | Employee | Admin |
+|---|---|---|---|
+| Register, login, manage own sessions | yes | yes | yes |
+| Create employees, activate or deactivate accounts | no | no | yes |
+| Browse the catalog | active entries only (items hide stock and replacement value) | all | all |
+| Manage event types, items, packages and images | no | yes | yes |
+| Submit identity verification | yes | no | no |
+| Review identity verification | no | yes | yes |
+| Quote, create and cancel bookings | own | no | no |
+| View all bookings, accept, reject, deliver, return, inspect | no | yes | yes |
+| Dashboard | customer | employee | employee and admin |
+
+A customer must have an **approved** identity verification before creating a booking.
+
+## Authentication flow
+
+1. **Register** creates a customer account and its wallet in one transaction.
+2. **Login** returns an access token (a JWT that lives for `JWT_EXPIRES_IN`) and a refresh token, and creates a session (device and IP are recorded).
+3. Send the access token as `Authorization: Bearer <token>` on every request.
+4. When the access token expires, call **refresh**. Each refresh token can be used once: the response contains a new pair, and reusing an already-used refresh token is detected and rejected.
+5. **Logout** ends the current session. **Logout others** ends every other session. Sessions can be listed and revoked one by one.
+6. Deactivating a user (admin) revokes all of that user's sessions.
+
+## Booking lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: customer submits
+    PENDING --> ACCEPTED: staff accepts
+    PENDING --> REJECTED: staff rejects
+    PENDING --> CANCELLED: customer cancels
+    ACCEPTED --> CANCELLED: customer cancels (fee)
+    ACCEPTED --> IN_PROGRESS: delivered or picked up
+    IN_PROGRESS --> RETURNED: items returned
+    RETURNED --> COMPLETED: inspection and settlement
+```
+
+Every status change goes through one state machine, and each update is conditional on the current status, so two staff members acting at the same moment cannot both succeed.
+
+Bookings in `PENDING`, `ACCEPTED`, `IN_PROGRESS` and `RETURNED` hold stock. `REJECTED`, `CANCELLED` and `COMPLETED` do not.
+
+## Pricing rules
+
+- **Days** = end date minus start date plus one (both days count). Maximum 30 days, no dates in the past.
+- **Items:** quantity x daily price x days. **Packages:** daily price x days (a package is booked once, without a quantity).
+- **Delivery and installation fee:** charged once per piece (not per day), including the pieces inside packages. It is zero for `SELF_PICKUP`.
+- **Insurance** = `INSURANCE_PERCENT` of the **rental total only** (delivery fee excluded).
+- **Held amount** = rental + service + insurance.
+- All amounts are rounded half up to two decimals, and the quote and the booking use the same pricing function.
+
+## Availability and stock
+
+```
+available = totalQuantity - maintenanceQuantity - damagedQuantity - reserved
+```
+
+`reserved` is the sum of booked quantities of stock-holding bookings whose dates overlap the requested period (dates are inclusive). The calculation is conservative: it sums every overlapping booking, even two bookings that do not overlap each other.
+
+A package is expanded into its items when booked, so availability is computed on a single table. If the same item is booked individually and inside a package, the quantities are added up.
+
+**Concurrency:** while creating a booking, the affected item rows are locked (`SELECT ... FOR UPDATE`, ordered by id to avoid deadlocks) and availability is checked again after the lock, inside the same transaction. Editing an item's quantities takes the same lock, and an edit that would push the usable quantity (total - maintenance - damaged) below the peak quantity reserved at the same time is rejected.
+
+## Money flow (mock wallet)
+
+Each wallet has an `availableBalance` and a `heldBalance`. The **company wallet** is the wallet of the admin account.
+
+| Event | Wallet effect |
+|---|---|
+| Create booking | `HOLD` of rental + service + insurance (available to held) |
+| Reject | `RELEASE` of the full held amount |
+| Cancel while `PENDING` | `RELEASE` of the full held amount |
+| Cancel while `ACCEPTED` | `CANCEL_FEE` (`CANCEL_FEE_PERCENT` of the rental total) to the company, the rest `RELEASE`d |
+| Deliver | `RENT_CHARGE` of rental + service to the company, the insurance stays held |
+| Inspect and settle | `COMPENSATION` and `LATE_FEE` taken from the insurance, the rest returned as `INSURANCE_REFUND` |
+
+Cancelling after delivery is not allowed. Every charge to the company is recorded twice, once on the customer's wallet and once on the company's.
+
+**Late fee:** `LATE_FEE_PERCENT_PER_DAY` of the rental total per late day. Late days are counted from the day after the end date until the return date, and are calculated when the booking is marked as returned.
+
+**Inspection and settlement** is a single transaction (`PATCH /api/bookings/:id/inspect`):
+
+- Staff submits one line per booked item with `okQuantity`, `damagedQuantity`, `missingQuantity`, and an optional `compensationAmount`. For every item, ok + damaged + missing must equal the booked quantity.
+- Compensation per item cannot exceed the item's replacement value times (damaged + missing).
+- Damaged units are added to the item's `damagedQuantity`, missing units are removed from its `totalQuantity`, and sound units become available again.
+- Compensation and late fee are deducted from the insurance and **never exceed it**. If they do, compensation is collected first and the rest is reported as `uncollected` in the response.
+
+**Worked example:** 3 days, a package at 100/day, 10 chairs at 5/day, delivery fee 50, insurance 20%.
+Rental = 450, insurance = 90, held = 590. On delivery 500 goes to the company and 90 stays held. If the return is 2 days late (late fee 18) and compensation is 40, then 58 is deducted and 32 is refunded.
+
+## Identity verification
+
+- Done once per account, from the customer's profile, not per booking.
+- The customer uploads two images: the front and the back of the ID (form fields `front` and `back`). Staff review them and approve or reject (a rejection requires a reason the customer can see).
+- A customer can have only one pending request at a time, and can submit a new one after a rejection.
+- Images are stored in a private folder. They are never exposed as public files and no file path appears in any response: staff open them through a protected endpoint.
+
+## File storage
+
+- Uploads are stored on the server's local disk under `UPLOADS_DIR`, split into `public/` and `private/`.
+- **Public** (catalog images of items and packages): served at `<BASE_URL>/files/...`.
+- **Private** (identity documents): never served statically, only through the protected verification endpoint.
+- Files are validated by their real content (magic bytes), not by the declared MIME type. Allowed: JPEG, PNG, WebP, up to `MAX_IMAGE_SIZE_MB`.
+- When a file is replaced or removed, the old one is deleted only after the database update succeeds.
+- In production, mount a persistent volume on `UPLOADS_DIR`.
+
+## Dashboards
+
+- **Customer:** active bookings and wallet balance.
+- **Employee:** pending bookings, deliveries due today, returns due today, late returns, pending identity verifications, and items running low on stock today.
+- **Admin:** for a date range (`from` and `to`, inclusive, `YYYY-MM-DD`, default last 30 days): revenue from the company wallet only (rent, cancellation fees, late fees, compensation), bookings by status, top rented items, and new customers.
+
+Revenue counts when money actually reaches the company, so rent appears at delivery, not at booking time.
+
+## Testing
+
+```bash
+npm test          # unit tests
+npm run test:cov  # with coverage
+npm run test:e2e  # end-to-end tests
+```
+
+The pricing rules are pure functions with unit tests, including the worked example above.
+
+## Scope and limitations
+
+- One company and one warehouse.
+- The wallet is a mock: there is no real payment gateway.
+- Amounts owed beyond the insurance are reported but not collected automatically.
+- A booking that was accepted but never delivered keeps holding stock until it is cancelled.
+- Dates are handled in UTC.
+- Hard deletion is not available for event types, items and packages: they are deactivated instead.

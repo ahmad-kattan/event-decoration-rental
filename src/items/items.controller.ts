@@ -16,12 +16,19 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiOperation,
-  ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { Auth } from '../common/decorators/auth.decorator.js';
 import { ApiFileUpload } from '../common/decorators/api-file-upload.decorator.js';
 import { CurrentUser } from '../common/decorators/index.js';
+import {
+  ApiPaginatedResponse,
+  ApiErrorResponse,
+  ApiSuccessResponse,
+  integerSchema,
+  objectSchema,
+  stringSchema,
+} from '../common/swagger/api-response.schemas.js';
 import type { AuthUser } from '../common/type/auth-user.type.js';
 import { Role } from '../generated/prisma/enums.js';
 import { imageMulterOptions } from '../upload/image-upload.config.js';
@@ -29,6 +36,33 @@ import { CreateItemDto } from './dto/create-item.dto.js';
 import { QueryItemDto } from './dto/query-item.dto.js';
 import { UpdateItemDto } from './dto/update-item.dto.js';
 import { ItemsService } from './items.service.js';
+
+const customerItemSchema = objectSchema({
+  id: integerSchema,
+  name: stringSchema,
+  description: { type: 'string', nullable: true },
+  dailyPrice: stringSchema,
+  deliveryInstallFee: stringSchema,
+  installationInstructions: { type: 'string', nullable: true },
+  imageUrl: { type: 'string', nullable: true },
+});
+
+const staffItemSchema = objectSchema({
+  id: integerSchema,
+  name: stringSchema,
+  description: { type: 'string', nullable: true },
+  installationInstructions: { type: 'string', nullable: true },
+  dailyPrice: stringSchema,
+  replacementValue: stringSchema,
+  deliveryInstallFee: stringSchema,
+  totalQuantity: integerSchema,
+  maintenanceQuantity: integerSchema,
+  damagedQuantity: integerSchema,
+  isActive: { type: 'boolean' },
+  imageUrl: { type: 'string', nullable: true },
+});
+
+const itemSchema = { oneOf: [customerItemSchema, staffItemSchema] };
 
 @ApiTags('Items')
 @ApiBearerAuth()
@@ -43,6 +77,7 @@ export class ItemsController {
     description:
       'Paginated catalog. Customers only see active items with public fields. Staff see operational fields and may filter by isActive.',
   })
+  @ApiPaginatedResponse(itemSchema)
   findAll(@Query() query: QueryItemDto, @CurrentUser() user: AuthUser) {
     return this.itemsService.findAll(query, user);
   }
@@ -50,7 +85,8 @@ export class ItemsController {
   @Post()
   @Auth(Role.EMPLOYEE, Role.ADMIN)
   @ApiOperation({ summary: 'Create an item' })
-  @ApiResponse({ status: 400, description: 'Invalid quantities' })
+  @ApiSuccessResponse(staffItemSchema, 201)
+  @ApiErrorResponse(400, 'Invalid quantities')
   create(@Body() dto: CreateItemDto, @CurrentUser() user: AuthUser) {
     return this.itemsService.create(dto, user);
   }
@@ -62,8 +98,9 @@ export class ItemsController {
     fileDescription: 'JPEG/PNG/WebP',
   })
   @ApiOperation({ summary: 'Upload or replace item image' })
-  @ApiResponse({ status: 400, description: 'Image required or invalid type/size' })
-  @ApiResponse({ status: 404, description: 'Item not found' })
+  @ApiSuccessResponse(staffItemSchema)
+  @ApiErrorResponse(400, 'Image required or invalid type/size')
+  @ApiErrorResponse(404, 'Item not found')
   replaceImage(
     @Param('id', ParseIntPipe) id: number,
     @UploadedFile() file: Express.Multer.File | undefined,
@@ -78,7 +115,8 @@ export class ItemsController {
   @Delete(':id/image')
   @Auth(Role.EMPLOYEE, Role.ADMIN)
   @ApiOperation({ summary: 'Remove item image' })
-  @ApiResponse({ status: 404, description: 'Item or image not found' })
+  @ApiSuccessResponse(staffItemSchema)
+  @ApiErrorResponse(404, 'Item or image not found')
   removeImage(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthUser,
@@ -89,7 +127,8 @@ export class ItemsController {
   @Get(':id')
   @Auth()
   @ApiOperation({ summary: 'Get item by id' })
-  @ApiResponse({ status: 404, description: 'Item not found' })
+  @ApiSuccessResponse(itemSchema)
+  @ApiErrorResponse(404, 'Item not found')
   findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthUser,
@@ -100,8 +139,9 @@ export class ItemsController {
   @Patch(':id')
   @Auth(Role.EMPLOYEE, Role.ADMIN)
   @ApiOperation({ summary: 'Update an item (including soft-disable via isActive)' })
-  @ApiResponse({ status: 400, description: 'Invalid quantities' })
-  @ApiResponse({ status: 404, description: 'Item not found' })
+  @ApiSuccessResponse(staffItemSchema)
+  @ApiErrorResponse(400, 'Invalid quantities')
+  @ApiErrorResponse(404, 'Item not found')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateItemDto,

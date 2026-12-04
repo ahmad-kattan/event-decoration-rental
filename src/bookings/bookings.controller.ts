@@ -1,9 +1,18 @@
 import { Body, Controller, HttpCode,Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth } from '../common/decorators/auth.decorator.js';
 import { CurrentUser } from '../common/decorators/index.js';
+import {
+  ApiErrorResponse,
+  ApiPaginatedResponse,
+  ApiSuccessResponse,
+  arraySchema,
+  integerSchema,
+  objectSchema,
+  stringSchema,
+} from '../common/swagger/api-response.schemas.js';
 import type { AuthUser } from '../common/type/auth-user.type.js';
-import { Role } from '../generated/prisma/enums.js';
+import { BookingStatus, Fulfillment, Role } from '../generated/prisma/enums.js';
 import { QuoteBookingDto } from './dto/quote-booking.dto.js';
 import { QuoteService } from './quote.service.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
@@ -12,6 +21,138 @@ import { ListBookingsQueryDto } from './dto/list-bookings-query.dto.js';
 import { RejectBookingDto } from './dto/reject-booking.dto.js';
 import { BookingsWorkflowService } from './bookings-workflow.service.js';
 import { InspectBookingDto } from './dto/inspect-booking.dto.js';
+
+const priceSchema = stringSchema;
+const quoteSchema = objectSchema({
+  startDate: { type: 'string', format: 'date' },
+  endDate: { type: 'string', format: 'date' },
+  days: integerSchema,
+  fulfillment: { type: 'string', enum: Object.values(Fulfillment) },
+  available: { type: 'boolean' },
+  shortages: arraySchema(
+    objectSchema({
+      itemId: integerSchema,
+      name: stringSchema,
+      required: integerSchema,
+      available: integerSchema,
+    }),
+  ),
+  lines: objectSchema({
+    items: arraySchema(
+      objectSchema({
+        name: stringSchema,
+        itemId: integerSchema,
+        quantity: integerSchema,
+        dailyPrice: priceSchema,
+        subtotal: priceSchema,
+      }),
+    ),
+    packages: arraySchema(
+      objectSchema({
+        packageId: integerSchema,
+        name: stringSchema,
+        dailyPrice: priceSchema,
+        subtotal: priceSchema,
+        items: arraySchema(
+          objectSchema({
+            itemId: integerSchema,
+            name: stringSchema,
+            quantity: integerSchema,
+          }),
+        ),
+      }),
+    ),
+  }),
+  pricing: objectSchema({
+    rentalTotal: priceSchema,
+    serviceTotal: priceSchema,
+    insurancePercent: priceSchema,
+    insuranceAmount: priceSchema,
+    total: priceSchema,
+  }),
+  wallet: objectSchema({
+    availableBalance: priceSchema,
+    enough: { type: 'boolean' },
+  }),
+});
+
+const bookingListItemSchema = objectSchema({
+  id: integerSchema,
+  status: { type: 'string', enum: Object.values(BookingStatus) },
+  startDate: { type: 'string', format: 'date' },
+  endDate: { type: 'string', format: 'date' },
+  fulfillment: { type: 'string', enum: Object.values(Fulfillment) },
+  customer: objectSchema({ id: integerSchema, name: stringSchema }),
+  eventType: objectSchema({ id: integerSchema, name: stringSchema }),
+  rejectReason: { type: 'string', nullable: true },
+  total: priceSchema,
+  createdAt: { type: 'string', format: 'date-time' },
+});
+
+const bookingDetailSchema = objectSchema({
+  id: integerSchema,
+  status: { type: 'string', enum: Object.values(BookingStatus) },
+  startDate: { type: 'string', format: 'date' },
+  endDate: { type: 'string', format: 'date' },
+  address: stringSchema,
+  fulfillment: { type: 'string', enum: Object.values(Fulfillment) },
+  customer: objectSchema({ id: integerSchema, name: stringSchema }),
+  eventType: objectSchema({ id: integerSchema, name: stringSchema }),
+  rejectReason: { type: 'string', nullable: true },
+  pricing: objectSchema({
+    rentalTotal: priceSchema,
+    serviceTotal: priceSchema,
+    insurancePercent: priceSchema,
+    insuranceAmount: priceSchema,
+    heldTotal: priceSchema,
+    cancellationFee: priceSchema,
+    lateDays: integerSchema,
+    lateFee: priceSchema,
+  }),
+  items: arraySchema(
+    objectSchema({
+      itemId: integerSchema,
+      name: stringSchema,
+      quantity: integerSchema,
+      dailyPrice: priceSchema,
+    }),
+  ),
+  packages: arraySchema(
+    objectSchema({
+      packageId: integerSchema,
+      name: stringSchema,
+      dailyPrice: priceSchema,
+      items: arraySchema(
+        objectSchema({
+          itemId: integerSchema,
+          name: stringSchema,
+          quantity: integerSchema,
+        }),
+      ),
+    }),
+  ),
+  inspections: arraySchema(
+    objectSchema({
+      itemId: integerSchema,
+      name: stringSchema,
+      okQuantity: integerSchema,
+      damagedQuantity: integerSchema,
+      missingQuantity: integerSchema,
+      compensationAmount: priceSchema,
+      notes: { type: 'string', nullable: true },
+    }),
+  ),
+  reviewedAt: { type: 'string', format: 'date-time', nullable: true },
+  deliveredAt: { type: 'string', format: 'date-time', nullable: true },
+  returnedAt: { type: 'string', format: 'date-time', nullable: true },
+  cancelledAt: { type: 'string', format: 'date-time', nullable: true },
+  createdAt: { type: 'string', format: 'date-time' },
+});
+
+const transitionResultSchema = objectSchema({
+  id: integerSchema,
+  status: { type: 'string', enum: Object.values(BookingStatus) },
+});
 
 @ApiTags('Bookings')
 @ApiBearerAuth()
@@ -31,12 +172,11 @@ export class BookingsController {
       'and checks stock for the requested period. If stock is short, it still returns 200 ' +
       'with available=false and the list of shortages. Also reports whether the wallet balance covers the total.',
   })
-  @ApiResponse({ status: 200, description: 'Quote with availability and pricing' })
-  @ApiResponse({
-    status: 400,
-    description:
-      'Invalid dates, nothing selected, or an item/package is missing or inactive',
-  })
+  @ApiSuccessResponse(quoteSchema, 200, 'Quote with availability and pricing')
+  @ApiErrorResponse(
+    400,
+    'Invalid dates, nothing selected, or an item/package is missing or inactive',
+  )
   quote(@Body() dto: QuoteBookingDto, @CurrentUser() user: AuthUser) {
     return this.quoteService.quote(dto, user);
   }
@@ -49,10 +189,10 @@ export class BookingsController {
     description:
       'Locks stock, re-checks availability, creates a PENDING booking and holds rental + service + insurance from the wallet. Requires an approved identity verification.',
   })
-  @ApiResponse({ status: 201, description: 'Booking created and amount held' })
-  @ApiResponse({ status: 400, description: 'Invalid input or insufficient balance' })
-  @ApiResponse({ status: 403, description: 'Identity not verified' })
-  @ApiResponse({ status: 409, description: 'Not enough stock (returns shortages)' })
+  @ApiSuccessResponse(bookingDetailSchema, 201, 'Booking created and amount held')
+  @ApiErrorResponse(400, 'Invalid input or insufficient balance')
+  @ApiErrorResponse(403, 'Identity not verified')
+  @ApiErrorResponse(409, 'Not enough stock (returns shortages)')
   create(@Body() dto: CreateBookingDto, @CurrentUser() user: AuthUser) {
     return this.bookingsService.create(dto, user);
   }
@@ -63,7 +203,7 @@ export class BookingsController {
     summary: 'List my bookings',
     description: 'Paginated, optional status and startDate range filters.',
   })
-  @ApiResponse({ status: 200, description: 'Paginated list of my bookings' })
+  @ApiPaginatedResponse(bookingListItemSchema, 'Paginated list of my bookings')
   listMine(
     @Query() query: ListBookingsQueryDto,
     @CurrentUser() user: AuthUser,
@@ -77,7 +217,7 @@ export class BookingsController {
     summary: 'List all bookings',
     description: 'Paginated, optional status and startDate range filters.',
   })
-  @ApiResponse({ status: 200, description: 'Paginated list of bookings' })
+  @ApiPaginatedResponse(bookingListItemSchema, 'Paginated list of bookings')
   listAll(@Query() query: ListBookingsQueryDto) {
     return this.bookingsService.listAll(query);
   }
@@ -89,8 +229,8 @@ export class BookingsController {
     description:
       'Customers can only see their own bookings. Staff can see any booking.',
   })
-  @ApiResponse({ status: 200, description: 'Booking details' })
-  @ApiResponse({ status: 404, description: 'Booking not found' })
+  @ApiSuccessResponse(bookingDetailSchema, 200, 'Booking details')
+  @ApiErrorResponse(404, 'Booking not found')
   findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthUser,
@@ -104,9 +244,9 @@ export class BookingsController {
     summary: 'Accept a pending booking',
     description: 'PENDING to ACCEPTED. The insurance and rent stay held.',
   })
-  @ApiResponse({ status: 200, description: 'Booking accepted' })
-  @ApiResponse({ status: 404, description: 'Booking not found' })
-  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  @ApiSuccessResponse(transitionResultSchema, 200, 'Booking accepted')
+  @ApiErrorResponse(404, 'Booking not found')
+  @ApiErrorResponse(409, 'Invalid status transition')
   accept(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.workflowService.accept(id, user);
   }
@@ -118,9 +258,17 @@ export class BookingsController {
     description:
       'PENDING to REJECTED. Releases the full held amount back to the customer.',
   })
-  @ApiResponse({ status: 200, description: 'Booking rejected and amount released' })
-  @ApiResponse({ status: 404, description: 'Booking not found' })
-  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  @ApiSuccessResponse(
+    objectSchema({
+      id: integerSchema,
+      status: { type: 'string', enum: [BookingStatus.REJECTED] },
+      refunded: priceSchema,
+    }),
+    200,
+    'Booking rejected and amount released',
+  )
+  @ApiErrorResponse(404, 'Booking not found')
+  @ApiErrorResponse(409, 'Invalid status transition')
   reject(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: RejectBookingDto,
@@ -136,9 +284,18 @@ export class BookingsController {
     description:
       'Free while PENDING. When ACCEPTED, a cancellation fee is charged from the rental total. Not allowed after delivery.',
   })
-  @ApiResponse({ status: 200, description: 'Booking cancelled' })
-  @ApiResponse({ status: 404, description: 'Booking not found' })
-  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  @ApiSuccessResponse(
+    objectSchema({
+      id: integerSchema,
+      status: { type: 'string', enum: [BookingStatus.CANCELLED] },
+      cancellationFee: priceSchema,
+      refunded: priceSchema,
+    }),
+    200,
+    'Booking cancelled',
+  )
+  @ApiErrorResponse(404, 'Booking not found')
+  @ApiErrorResponse(409, 'Invalid status transition')
   cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.workflowService.cancel(id, user);
   }
@@ -150,9 +307,18 @@ export class BookingsController {
     description:
       'ACCEPTED to IN_PROGRESS. Charges rental and service fees to the company wallet. The insurance stays held.',
   })
-  @ApiResponse({ status: 200, description: 'Booking delivered and rent charged' })
-  @ApiResponse({ status: 404, description: 'Booking not found' })
-  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  @ApiSuccessResponse(
+    objectSchema({
+      id: integerSchema,
+      status: { type: 'string', enum: [BookingStatus.IN_PROGRESS] },
+      charged: priceSchema,
+      insuranceHeld: priceSchema,
+    }),
+    200,
+    'Booking delivered and rent charged',
+  )
+  @ApiErrorResponse(404, 'Booking not found')
+  @ApiErrorResponse(409, 'Invalid status transition')
   deliver(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.workflowService.deliver(id, user);
   }
@@ -164,9 +330,19 @@ export class BookingsController {
     description:
       'IN_PROGRESS to RETURNED. Calculates late days and late fee. The fee is deducted from the insurance later, at settlement.',
   })
-  @ApiResponse({ status: 200, description: 'Booking returned with late fee details' })
-  @ApiResponse({ status: 404, description: 'Booking not found' })
-  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  @ApiSuccessResponse(
+    objectSchema({
+      id: integerSchema,
+      status: { type: 'string', enum: [BookingStatus.RETURNED] },
+      returnedAt: { type: 'string', format: 'date-time' },
+      lateDays: integerSchema,
+      lateFee: priceSchema,
+    }),
+    200,
+    'Booking returned with late fee details',
+  )
+  @ApiErrorResponse(404, 'Booking not found')
+  @ApiErrorResponse(409, 'Invalid status transition')
   markReturned(@Param('id', ParseIntPipe) id: number) {
     return this.workflowService.markReturned(id);
   }
@@ -178,10 +354,26 @@ export class BookingsController {
     description:
       'RETURNED to COMPLETED in one transaction. Records the inspection, updates stock (damaged and missing), deducts compensation and late fee from the insurance (capped at the insurance amount) and refunds the rest.',
   })
-  @ApiResponse({ status: 200, description: 'Booking completed with settlement details' })
-  @ApiResponse({ status: 400, description: 'Inspection does not match the booked items' })
-  @ApiResponse({ status: 404, description: 'Booking not found' })
-  @ApiResponse({ status: 409, description: 'Invalid status transition' })
+  @ApiSuccessResponse(
+    objectSchema({
+      id: integerSchema,
+      status: { type: 'string', enum: [BookingStatus.COMPLETED] },
+      settlement: objectSchema({
+        insuranceAmount: priceSchema,
+        lateFee: priceSchema,
+        compensationTotal: priceSchema,
+        deductedCompensation: priceSchema,
+        deductedLateFee: priceSchema,
+        refunded: priceSchema,
+        uncollected: priceSchema,
+      }),
+    }),
+    200,
+    'Booking completed with settlement details',
+  )
+  @ApiErrorResponse(400, 'Inspection does not match the booked items')
+  @ApiErrorResponse(404, 'Booking not found')
+  @ApiErrorResponse(409, 'Invalid status transition')
   inspect(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: InspectBookingDto,
