@@ -73,3 +73,9 @@ uploads/
 /.windsurf/
 /ngrok.exe
 /tmp-test/
+
+
+/project/src/generated/prisma/
+/project/node_modules/
+/project/dist/
+/project/build/
