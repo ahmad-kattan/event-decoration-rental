@@ -9,6 +9,7 @@ import {
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import { Role } from '../../generated/prisma/enums.js';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export const USER_SORT_FIELDS = [
   'id',
@@ -19,6 +20,7 @@ export const USER_SORT_FIELDS = [
 ] as const;
 
 export class ListUsersQueryDto extends PaginationQueryDto {
+   @ApiPropertyOptional({ example: 'ahmad', description: 'Search by name or email' })
   @IsOptional()
   @Transform(({ value }) =>
     typeof value === 'string' ? value.trim() : value,
@@ -27,14 +29,18 @@ export class ListUsersQueryDto extends PaginationQueryDto {
   @MaxLength(100)
   search?: string;
 
+  @ApiPropertyOptional({ enum: USER_SORT_FIELDS, default: 'id' })
   @IsOptional()
   @IsIn(USER_SORT_FIELDS)
   sortBy: (typeof USER_SORT_FIELDS)[number] = 'id';
 
+   @ApiPropertyOptional({ enum: Role })
   @IsOptional()
   @IsEnum(Role)
   role?: Role;
 
+
+  @ApiPropertyOptional({ type: Boolean, example: true })
   @IsOptional()
   @Transform(({ value }) =>
     value === 'true' ? true : value === 'false' ? false : value,

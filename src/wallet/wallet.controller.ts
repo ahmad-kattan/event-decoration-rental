@@ -31,7 +31,7 @@ export class WalletController {
   constructor(private readonly walletService: WalletService) {}
 
   @Get('me')
-  @Auth(Role.CUSTOMER)
+  @Auth(Role.CUSTOMER,Role.ADMIN)
   @ApiOperation({ summary: 'My wallet balance' })
   @ApiSuccessResponse(
     objectSchema({
@@ -64,7 +64,7 @@ export class WalletController {
   }
 
   @Get('transactions')
-  @Auth(Role.CUSTOMER)
+  @Auth(Role.CUSTOMER,Role.ADMIN)
   @ApiOperation({
     summary: 'My wallet transactions',
     description: 'Paginated ledger, newest first. Optional filter by type.',
