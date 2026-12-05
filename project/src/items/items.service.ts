@@ -10,7 +10,7 @@ import { buildPaginationMeta } from '../common/utils/pagination.util.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UploadService } from '../upload/upload.service.js';
 import { CreateItemDto } from './dto/create-item.dto.js';
-import { QueryItemDto } from './dto/query-item.dto.js';
+import { ItemSort, QueryItemDto } from './dto/query-item.dto.js';
 import { UpdateItemDto } from './dto/update-item.dto.js';
 import { peakConcurrentQuantity } from './reserved-peak.util.js';
 import { ACTIVE_BOOKING_STATUSES } from '../bookings/availability/availability.service.js';
@@ -46,7 +46,7 @@ export class ItemsService {
   ) {}
 
   async findAll(query: QueryItemDto, user: AuthUser) {
-    const { page, limit, search, isActive } = query;
+    const { page, limit, search, isActive, sort } = query;
 
     const where: Prisma.ItemWhereInput = {
       ...(user.role === Role.CUSTOMER
@@ -57,16 +57,19 @@ export class ItemsService {
       ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
     };
 
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.item.findMany({
-        where,
-        select: ITEM_SELECT,
-        orderBy: { id: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.item.count({ where }),
-    ]);
+    const [items, total] =
+      sort === ItemSort.MOST_REQUESTED
+        ? await this.findMostRequested(where, page, limit)
+        : await this.prisma.$transaction([
+            this.prisma.item.findMany({
+              where,
+              select: ITEM_SELECT,
+              orderBy: { id: 'desc' },
+              skip: (page - 1) * limit,
+              take: limit,
+            }),
+            this.prisma.item.count({ where }),
+          ]);
 
     return {
       data: items.map((item) => this.toResponse(item, user.role)),
@@ -74,6 +77,7 @@ export class ItemsService {
     };
   }
 
+  
   async findOne(id: number, user: AuthUser) {
     const item = await this.prisma.item.findUnique({
       where: { id },
@@ -355,5 +359,38 @@ export class ItemsService {
       isActive: item.isActive,
       imageUrl,
     };
+  }
+
+  /** Ranks by number of distinct bookings; never-booked items come last. */
+  private async findMostRequested(
+    where: Prisma.ItemWhereInput,
+    page: number,
+    limit: number,
+  ): Promise<[ItemRow[], number]> {
+    const [matching, ranking] = await Promise.all([
+      this.prisma.item.findMany({ where, select: { id: true } }),
+      // DISTINCT: the same item can appear twice in a booking (alone + inside a package)
+      this.prisma.$queryRaw<{ itemId: number; bookings: number }[]>`
+        SELECT bi."itemId", COUNT(DISTINCT bi."bookingId")::int AS "bookings"
+        FROM "BookingItem" bi
+        JOIN "Booking" b ON b."id" = bi."bookingId"
+        WHERE b."status" NOT IN ('REJECTED', 'CANCELLED')
+        GROUP BY bi."itemId"
+      `,
+    ]);
+
+    const counts = new Map(ranking.map((r) => [r.itemId, r.bookings]));
+    const pageIds = matching
+      .map((item) => item.id)
+      .sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || b - a)
+      .slice((page - 1) * limit, page * limit);
+
+    const rows = await this.prisma.item.findMany({
+      where: { id: { in: pageIds } },
+      select: ITEM_SELECT,
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+
+    return [pageIds.flatMap((id) => byId.get(id) ?? []), matching.length];
   }
 }
