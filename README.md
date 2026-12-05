@@ -26,6 +26,44 @@ It covers the full rental cycle: catalog, stock availability, bookings, a wallet
 - Insurance, cancellation fee, late fee and compensation, all settled through the wallet
 - Dashboards for customers, employees and admins
 
+## Architecture
+
+A modular monolith built with NestJS: one module per feature (auth, users, wallet, event types, items, packages, verification, bookings, dashboard), one PostgreSQL database, and one uploads volume.
+
+Every request goes through the same path:
+
+1. **CORS** and a strict **ValidationPipe** (unknown fields are rejected).
+2. **JwtAuthGuard** verifies the access token, then **RolesGuard** checks the role declared with `@Auth(...)`.
+3. The **controller** passes the validated DTO to a **service**, which enforces ownership and business rules and talks to the database through Prisma.
+4. Responses are wrapped by a global interceptor, and errors by a global exception filter.
+
+![System design](docs/system-design.svg)
+
+Main engineering decisions: prices are copied into each booking (snapshots), money moves through a wallet ledger with a company wallet, booking statuses change only through a state machine with conditional updates, and stock is protected with row locks. Details are in the sections below.
+
+## Database design
+
+![ERD](docs/erd.svg)
+
+## Repository structure
+
+```
+event-decoration-rental/
+├── project/    NestJS application (src, prisma schema and seed)
+├── test/       tests (unit, e2e) and their README
+├── docs/       swagger.json, erd.svg, system-design.svg,
+│               roles-permissions.svg, performance.md
+└── README.md
+```
+
+| Document | Content |
+|---|---|
+| [docs/swagger.json](docs/swagger.json) | Full OpenAPI specification |
+| [docs/erd.svg](docs/erd.svg) | Database diagram |
+| [docs/system-design.svg](docs/system-design.svg) | System architecture and deployment |
+| [docs/roles-permissions.svg](docs/roles-permissions.svg) | Roles and authorization flow |
+| [docs/performance.md](docs/performance.md) | Performance optimizations applied in the code |
+
 ## Getting started
 
 ### Prerequisites
@@ -36,12 +74,12 @@ It covers the full rental cycle: catalog, stock availability, bookings, a wallet
 ### Setup
 
 ```bash
-git clone <repository-url>
-cd event-decoration-rental
+git clone https://github.com/ahmad-kattan/event-decoration-rental.git
+cd event-decoration-rental/project
 npm install
 ```
 
-Create a `.env` file in the project root (see [Environment variables](#environment-variables) for the full list):
+Create a `.env` file in the `project/` folder (see [Environment variables](#environment-variables) for the full list):
 
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/event_rental
@@ -61,18 +99,20 @@ npx prisma db seed          # creates the admin account (see Seeding)
 npm run start:dev
 ```
 
-The server listens on port `3000`. All API routes are served under the `/api` prefix, and uploaded catalog images under `/files` (outside the prefix). The interactive Swagger docs are available at `<swagger-path>`.
+The server listens on port `3000`. All API routes are served under the `/api` prefix, and uploaded catalog images under `/files` (outside the prefix). The interactive Swagger docs are at `/docs`, and the OpenAPI JSON at `/docs-json` (also saved as [`docs/swagger.json`](docs/swagger.json)).
 
 ### Seeding
 
 `npx prisma db seed` runs `prisma/seed.ts` (configured in `prisma.config.ts`). It is safe to run more than once. It creates:
 
 - **The ADMIN account** from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, together with its wallet. This wallet is the **company wallet**: it receives rent, fees, late fees and compensation. Without it, delivering a booking, charging a cancellation fee or settling an inspection fails with `Company wallet missing`. If the account already exists it is kept as `ADMIN` and re-activated, but its password is not changed. Keep a single `ADMIN` account, because the company wallet is looked up as the wallet of the admin user.
-- **A demo customer** (`customer@example.com` / `Customer123!`) with an empty wallet, for trying the customer flow. Change or remove it before exposing a real deployment.
+- **A demo customer** (`customer@example.com` / `Customer123!`) with an empty wallet, created **only when `SEED_DEMO_CUSTOMER=true`** is set (local development). It is skipped by default, so a deployed environment never gets an account with a known password.
 
 After seeding, log in as the admin and create employees, then event types, items and packages.
 
 ### Scripts
+
+Run these from the `project/` folder.
 
 | Script | Purpose |
 |---|---|
@@ -102,13 +142,14 @@ The variables marked as required are validated at startup (Joi): the app does no
 | `CANCEL_FEE_PERCENT` | no | Cancellation fee (percentage of the rental total) when an `ACCEPTED` booking is cancelled | `10` |
 | `LATE_FEE_PERCENT_PER_DAY` | no | Late fee per late day (percentage of the rental total) | `2` |
 | `LOW_STOCK_THRESHOLD` | no | Items with this many units or fewer available today appear in the employee dashboard | `2` |
+| `SEED_DEMO_CUSTOMER` | no | Set to `true` to create the demo customer when seeding (local use only) | unset |
 
-The three percentage variables must be positive and at most 100 (a value above 100 makes the request that uses it fail with a 500). `LOW_STOCK_THRESHOLD` must be a positive integer.
+The three percentage variables must be between 0 and 100, and `LOW_STOCK_THRESHOLD` must be a non-negative integer. Invalid values stop the app at startup.
 
 ## Deploying on Railway
 
 1. Create a Railway project and add a **PostgreSQL** database.
-2. Add the repository as a service. In its **Networking** settings, generate a public domain.
+2. Add the repository as a service and set its **Root Directory** to `/project` (the application lives in that folder). In its **Networking** settings, generate a public domain.
 3. Set the service variables:
 
    | Variable | Value |
@@ -137,7 +178,7 @@ The three percentage variables must be positive and at most 100 (a value above 1
    ```bash
    DATABASE_URL="<public-database-url>" ADMIN_EMAIL="<email>" ADMIN_PASSWORD="<password>" npx prisma db seed
    ```
-7. Open `https://<your-app>.up.railway.app/<swagger-path>` to verify.
+7. Open `https://<your-app>.up.railway.app/docs` to verify.
 
 ## API overview
 
@@ -223,6 +264,8 @@ Every endpoint is documented in Swagger. Request bodies are validated strictly: 
 | Dashboard | customer | employee | employee and admin |
 
 A customer must have an **approved** identity verification before creating a booking.
+
+The authorization flow and the full endpoint matrix are in [docs/roles-permissions.svg](docs/roles-permissions.svg).
 
 ## Authentication flow
 
@@ -325,13 +368,18 @@ Revenue counts when money actually reaches the company, so rent appears at deliv
 
 ## Testing
 
+Run from the `project/` folder:
+
 ```bash
 npm test          # unit tests
-npm run test:cov  # with coverage
-npm run test:e2e  # end-to-end tests
+npm run test:cov  # unit tests with coverage
+npm run test:e2e  # end-to-end smoke test
 ```
 
-The pricing rules are pure functions with unit tests, including the worked example above.
+Tests live in the top-level [`test/`](test/) folder (see [test/README.md](test/README.md)):
+
+- `test/unit`: pricing rules, reserved-peak availability calculation, wallet service, Prisma service.
+- `test/e2e`: boots the application and checks that protected routes reject requests without a token.
 
 ## Scope and limitations
 

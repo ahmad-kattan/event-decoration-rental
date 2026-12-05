@@ -1,0 +1,415 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="1474" viewBox="0 0 2160 1474" xmlns:c2pa="http://c2pa.org/manifest">
+<title>Event Decoration Rental System - ERD</title>
+<defs>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000" flood-opacity="0.18"/></filter>
+<style>
+.th{font:700 14px Inter,'Segoe UI',Arial,sans-serif;fill:#fff}
+.cn{font:13px Inter,'Segoe UI',Arial,sans-serif;fill:#333}
+.cn.b{font-weight:700}
+.ty{font:12px Consolas,Menlo,'DejaVu Sans Mono',monospace;fill:#666}
+.nn{font:11px Inter,'Segoe UI',Arial,sans-serif;fill:#b5b5b5}
+</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g stroke="#8a8f98" stroke-width="1.2" fill="none">
+<path d="M480,119.0 L354,119.0 L354,649.0 L480,649.0" fill="none" /><g><path d="M468,119.0 L480,113.0 M468,119.0 L480,119.0 M468,119.0 L480,125.0" /><path d="M472,643.0 L472,655.0" /></g>
+<path d="M480,409.0 L367,409.0 L367,89.0 L480,89.0" fill="none" /><g><path d="M468,409.0 L480,403.0 M468,409.0 L480,409.0 M468,409.0 L480,415.0" /><path d="M472,83.0 L472,95.0" /></g>
+<path d="M340,119.0 L380,119.0 L380,649.0 L480,649.0" fill="none" /><g><path d="M352,119.0 L340,113.0 M352,119.0 L340,119.0 M352,119.0 L340,125.0" /><path d="M472,643.0 L472,655.0" /></g>
+<path d="M340,239.0 L393,239.0 L393,649.0 L480,649.0" fill="none" /><g><path d="M352,239.0 L340,233.0 M352,239.0 L340,239.0 M352,239.0 L340,245.0" /><path d="M472,643.0 L472,655.0" /></g>
+<path d="M340,719.0 L406,719.0 L406,649.0 L480,649.0" fill="none" /><g><path d="M348,713.0 L348,725.0" /><path d="M472,643.0 L472,655.0" /></g>
+<path d="M480,1039.0 L419,1039.0 L419,689.0 L340,689.0" fill="none" /><g><path d="M468,1039.0 L480,1033.0 M468,1039.0 L480,1039.0 M468,1039.0 L480,1045.0" /><path d="M348,683.0 L348,695.0" /></g>
+<path d="M780,1069.0 L794,1069.0 L794,89.0 L940,89.0" fill="none" /><g><path d="M792,1069.0 L780,1063.0 M792,1069.0 L780,1069.0 M792,1069.0 L780,1075.0" /><path d="M932,83.0 L932,95.0" /></g>
+<path d="M940,119.0 L807,119.0 L807,649.0 L780,649.0" fill="none" /><g><path d="M928,119.0 L940,113.0 M928,119.0 L940,119.0 M928,119.0 L940,125.0" /><path d="M788,643.0 L788,655.0" /></g>
+<path d="M940,599.0 L820,599.0 L820,649.0 L780,649.0" fill="none" /><g><path d="M928,599.0 L940,593.0 M928,599.0 L940,599.0 M928,599.0 L940,605.0" /><path d="M788,643.0 L788,655.0" /></g>
+<path d="M940,659.0 L833,659.0 L833,649.0 L780,649.0" fill="none" /><g><path d="M928,659.0 L940,653.0 M928,659.0 L940,659.0 M928,659.0 L940,665.0" /><path d="M788,643.0 L788,655.0" /></g>
+<path d="M940,749.0 L846,749.0 L846,649.0 L780,649.0" fill="none" /><g><path d="M928,749.0 L940,743.0 M928,749.0 L940,749.0 M928,749.0 L940,755.0" /><path d="M788,643.0 L788,655.0" /></g>
+<path d="M1240,149.0 L1254,149.0 L1254,149.0 L1380,149.0" fill="none" /><g><path d="M1252,149.0 L1240,143.0 M1252,149.0 L1240,149.0 M1252,149.0 L1240,155.0" /><path d="M1372,143.0 L1372,155.0" /></g>
+<path d="M1380,339.0 L1267,339.0 L1267,89.0 L1240,89.0" fill="none" /><g><path d="M1368,339.0 L1380,333.0 M1368,339.0 L1380,339.0 M1368,339.0 L1380,345.0" /><path d="M1248,83.0 L1248,95.0" /></g>
+<path d="M1380,599.0 L1280,599.0 L1280,89.0 L1240,89.0" fill="none" /><g><path d="M1368,599.0 L1380,593.0 M1368,599.0 L1380,599.0 M1368,599.0 L1380,605.0" /><path d="M1248,83.0 L1248,95.0" /></g>
+<path d="M1380,799.0 L1293,799.0 L1293,89.0 L1240,89.0" fill="none" /><g><path d="M1368,799.0 L1380,793.0 M1368,799.0 L1380,799.0 M1368,799.0 L1380,805.0" /><path d="M1248,83.0 L1248,95.0" /></g>
+<path d="M1380,369.0 L1306,369.0 L1306,1089.0 L1240,1089.0" fill="none" /><g><path d="M1368,369.0 L1380,363.0 M1368,369.0 L1380,369.0 M1368,369.0 L1380,375.0" /><path d="M1248,1083.0 L1248,1095.0" /></g>
+<path d="M1380,829.0 L1319,829.0 L1319,1089.0 L1240,1089.0" fill="none" /><g><path d="M1368,829.0 L1380,823.0 M1368,829.0 L1380,829.0 M1368,829.0 L1380,835.0" /><path d="M1248,1083.0 L1248,1095.0" /></g>
+<path d="M1820,1179.0 L1332,1179.0 L1332,1089.0 L1240,1089.0" fill="none" /><g><path d="M1808,1179.0 L1820,1173.0 M1808,1179.0 L1820,1179.0 M1808,1179.0 L1820,1185.0" /><path d="M1248,1083.0 L1248,1095.0" /></g>
+<path d="M1380,399.0 L1345,399.0 L1345,569.0 L1380,569.0" fill="none" /><g><path d="M1368,399.0 L1380,393.0 M1368,399.0 L1380,399.0 M1368,399.0 L1380,405.0" /><path d="M1372,563.0 L1372,575.0" /></g>
+<path d="M1680,629.0 L1694,629.0 L1694,569.0 L1820,569.0" fill="none" /><g><path d="M1692,629.0 L1680,623.0 M1692,629.0 L1680,629.0 M1692,629.0 L1680,635.0" /><path d="M1812,563.0 L1812,575.0" /></g>
+<path d="M1820,1149.0 L1707,1149.0 L1707,569.0 L1820,569.0" fill="none" /><g><path d="M1808,1149.0 L1820,1143.0 M1808,1149.0 L1820,1149.0 M1808,1149.0 L1820,1155.0" /><path d="M1812,563.0 L1812,575.0" /></g>
+</g>
+<g filter="url(#sh)"><rect x="40" y="40" width="300" height="304" rx="3" fill="#f5f5f5"/><path d="M40,43 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="52" y="51" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M52,55 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="70" y="62" class="th">IdentityVerification</text>
+<text x="52" y="93.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="77.6" cy="89.0" r="2.8"/><path d="M80.39999999999999,89.0 L85.6,89.0 M83.6,89.0 L83.6,91.5 M85.6,89.0 L85.6,91.5"/></g>
+<text x="330" y="93.0" class="ty" text-anchor="end">int</text>
+<text x="52" y="123.5" class="cn">userId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="106.3" cy="119.0" r="2.5"/><circle cx="110.8" cy="119.0" r="2.5"/></g>
+<text x="330" y="123.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="123.0" class="ty" text-anchor="end">int</text>
+<text x="52" y="153.5" class="cn">frontImagePath</text>
+<text x="330" y="153.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="153.0" class="ty" text-anchor="end">text</text>
+<text x="52" y="183.5" class="cn">backImagePath</text>
+<text x="330" y="183.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="183.0" class="ty" text-anchor="end">text</text>
+<text x="52" y="213.5" class="cn">status</text>
+<text x="330" y="213.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="213.0" class="nn" text-anchor="end">E</text>
+<text x="286" y="213.0" class="ty" text-anchor="end">VerificationStatus</text>
+<text x="52" y="243.5" class="cn">reviewedById</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="150.1" cy="239.0" r="2.5"/><circle cx="154.6" cy="239.0" r="2.5"/></g>
+<text x="330" y="243.0" class="ty" text-anchor="end">int</text>
+<text x="52" y="273.5" class="cn">reviewedAt</text>
+<text x="330" y="273.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="52" y="303.5" class="cn">rejectReason</text>
+<text x="330" y="303.0" class="ty" text-anchor="end">text</text>
+<text x="52" y="333.5" class="cn">createdAt</text>
+<text x="330" y="333.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="333.0" class="ty" text-anchor="end">timestamptz</text>
+<g filter="url(#sh)"><rect x="40" y="640" width="300" height="154" rx="3" fill="#f5f5f5"/><path d="M40,643 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="52" y="651" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M52,655 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="70" y="662" class="th">Wallet</text>
+<text x="52" y="693.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="77.6" cy="689.0" r="2.8"/><path d="M80.39999999999999,689.0 L85.6,689.0 M83.6,689.0 L83.6,691.5 M85.6,689.0 L85.6,691.5"/></g>
+<text x="330" y="693.0" class="ty" text-anchor="end">int</text>
+<text x="52" y="723.5" class="cn">userId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="106.3" cy="719.0" r="2.5"/><circle cx="110.8" cy="719.0" r="2.5"/></g>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="120.8" cy="719.0" r="3.2"/></g><circle cx="120.8" cy="719.0" r="1.1" fill="#9aa0a8"/>
+<text x="330" y="723.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="723.0" class="ty" text-anchor="end">int</text>
+<text x="52" y="753.5" class="cn">availableBalance</text>
+<text x="330" y="753.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="753.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="52" y="783.5" class="cn">heldBalance</text>
+<text x="330" y="783.0" class="nn" text-anchor="end">NN</text>
+<text x="302" y="783.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<g filter="url(#sh)"><rect x="480" y="40" width="300" height="244" rx="3" fill="#f5f5f5"/><path d="M480,43 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="492" y="51" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M492,55 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="510" y="62" class="th">Session</text>
+<text x="492" y="93.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="517.6" cy="89.0" r="2.8"/><path d="M520.4,89.0 L525.6,89.0 M523.6,89.0 L523.6,91.5 M525.6,89.0 L525.6,91.5"/></g>
+<text x="770" y="93.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="123.5" class="cn">userId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="546.3" cy="119.0" r="2.5"/><circle cx="550.8" cy="119.0" r="2.5"/></g>
+<text x="770" y="123.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="123.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="153.5" class="cn">deviceType</text>
+<text x="770" y="153.0" class="ty" text-anchor="end">text</text>
+<text x="492" y="183.5" class="cn">ipAddress</text>
+<text x="770" y="183.0" class="ty" text-anchor="end">text</text>
+<text x="492" y="213.5" class="cn">loginTime</text>
+<text x="770" y="213.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="213.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="492" y="243.5" class="cn">expiresAt</text>
+<text x="770" y="243.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="243.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="492" y="273.5" class="cn">revokedAt</text>
+<text x="770" y="273.0" class="ty" text-anchor="end">timestamptz</text>
+<g filter="url(#sh)"><rect x="480" y="330" width="300" height="214" rx="3" fill="#f5f5f5"/><path d="M480,333 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="492" y="341" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M492,345 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="510" y="352" class="th">RefreshToken</text>
+<text x="492" y="383.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="517.6" cy="379.0" r="2.8"/><path d="M520.4,379.0 L525.6,379.0 M523.6,379.0 L523.6,381.5 M525.6,379.0 L525.6,381.5"/></g>
+<text x="770" y="383.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="413.5" class="cn">sessionId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="568.2" cy="409.0" r="2.5"/><circle cx="572.7" cy="409.0" r="2.5"/></g>
+<text x="770" y="413.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="413.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="443.5" class="cn">tokenHash</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="568.7" cy="439.0" r="3.2"/></g><circle cx="568.7" cy="439.0" r="1.1" fill="#9aa0a8"/>
+<text x="770" y="443.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="443.0" class="ty" text-anchor="end">text</text>
+<text x="492" y="473.5" class="cn">usedAt</text>
+<text x="770" y="473.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="492" y="503.5" class="cn">expiresAt</text>
+<text x="770" y="503.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="503.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="492" y="533.5" class="cn">createdAt</text>
+<text x="770" y="533.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="533.0" class="ty" text-anchor="end">timestamptz</text>
+<g filter="url(#sh)"><rect x="480" y="600" width="300" height="304" rx="3" fill="#f5f5f5"/><path d="M480,603 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="492" y="611" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M492,615 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="510" y="622" class="th">User</text>
+<text x="492" y="653.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="517.6" cy="649.0" r="2.8"/><path d="M520.4,649.0 L525.6,649.0 M523.6,649.0 L523.6,651.5 M525.6,649.0 L525.6,651.5"/></g>
+<text x="770" y="653.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="683.5" class="cn">name</text>
+<text x="770" y="683.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="683.0" class="ty" text-anchor="end">text</text>
+<text x="492" y="713.5" class="cn">email</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="539.5" cy="709.0" r="3.2"/></g><circle cx="539.5" cy="709.0" r="1.1" fill="#9aa0a8"/>
+<text x="770" y="713.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="713.0" class="ty" text-anchor="end">text</text>
+<text x="492" y="743.5" class="cn">phone</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="539.5" cy="739.0" r="3.2"/></g><circle cx="539.5" cy="739.0" r="1.1" fill="#9aa0a8"/>
+<text x="770" y="743.0" class="ty" text-anchor="end">text</text>
+<text x="492" y="773.5" class="cn">passwordHash</text>
+<text x="770" y="773.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="773.0" class="ty" text-anchor="end">text</text>
+<text x="492" y="803.5" class="cn">role</text>
+<text x="770" y="803.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="803.0" class="nn" text-anchor="end">E</text>
+<text x="726" y="803.0" class="ty" text-anchor="end">Role</text>
+<text x="492" y="833.5" class="cn">createdAt</text>
+<text x="770" y="833.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="833.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="492" y="863.5" class="cn">updatedAt</text>
+<text x="770" y="863.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="863.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="492" y="893.5" class="cn">isActive</text>
+<text x="770" y="893.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="893.0" class="ty" text-anchor="end">boolean</text>
+<g filter="url(#sh)"><rect x="480" y="960" width="300" height="214" rx="3" fill="#f5f5f5"/><path d="M480,963 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="492" y="971" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M492,975 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="510" y="982" class="th">WalletTransaction</text>
+<text x="492" y="1013.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="517.6" cy="1009.0" r="2.8"/><path d="M520.4,1009.0 L525.6,1009.0 M523.6,1009.0 L523.6,1011.5 M525.6,1009.0 L525.6,1011.5"/></g>
+<text x="770" y="1013.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="1043.5" class="cn">walletId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="560.9" cy="1039.0" r="2.5"/><circle cx="565.4" cy="1039.0" r="2.5"/></g>
+<text x="770" y="1043.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="1043.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="1073.5" class="cn">bookingId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="568.2" cy="1069.0" r="2.5"/><circle cx="572.7" cy="1069.0" r="2.5"/></g>
+<text x="770" y="1073.0" class="ty" text-anchor="end">int</text>
+<text x="492" y="1103.5" class="cn">type</text>
+<text x="770" y="1103.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="1103.0" class="nn" text-anchor="end">E</text>
+<text x="726" y="1103.0" class="ty" text-anchor="end">WalletTransactionType</text>
+<text x="492" y="1133.5" class="cn">amount</text>
+<text x="770" y="1133.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="1133.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="492" y="1163.5" class="cn">createdAt</text>
+<text x="770" y="1163.0" class="nn" text-anchor="end">NN</text>
+<text x="742" y="1163.0" class="ty" text-anchor="end">timestamptz</text>
+<g filter="url(#sh)"><rect x="940" y="40" width="300" height="814" rx="3" fill="#f5f5f5"/><path d="M940,43 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="952" y="51" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M952,55 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="970" y="62" class="th">Booking</text>
+<text x="952" y="93.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="977.6" cy="89.0" r="2.8"/><path d="M980.4,89.0 L985.6,89.0 M983.6,89.0 L983.6,91.5 M985.6,89.0 L985.6,91.5"/></g>
+<text x="1230" y="93.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="123.5" class="cn">customerId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1035.5" cy="119.0" r="2.5"/><circle cx="1040.0" cy="119.0" r="2.5"/></g>
+<text x="1230" y="123.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="123.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="153.5" class="cn">eventTypeId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1042.8" cy="149.0" r="2.5"/><circle cx="1047.3" cy="149.0" r="2.5"/></g>
+<text x="1230" y="153.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="153.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="183.5" class="cn">status</text>
+<text x="1230" y="183.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="183.0" class="nn" text-anchor="end">E</text>
+<text x="1186" y="183.0" class="ty" text-anchor="end">BookingStatus</text>
+<text x="952" y="213.5" class="cn">startDate</text>
+<text x="1230" y="213.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="213.0" class="ty" text-anchor="end">date</text>
+<text x="952" y="243.5" class="cn">endDate</text>
+<text x="1230" y="243.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="243.0" class="ty" text-anchor="end">date</text>
+<text x="952" y="273.5" class="cn">address</text>
+<text x="1230" y="273.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="273.0" class="ty" text-anchor="end">text</text>
+<text x="952" y="303.5" class="cn">fulfillment</text>
+<text x="1230" y="303.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="303.0" class="nn" text-anchor="end">E</text>
+<text x="1186" y="303.0" class="ty" text-anchor="end">Fulfillment</text>
+<text x="952" y="333.5" class="cn">rentalTotal</text>
+<text x="1230" y="333.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="333.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="363.5" class="cn">serviceTotal</text>
+<text x="1230" y="363.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="363.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="393.5" class="cn">insurancePercent</text>
+<text x="1230" y="393.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="393.0" class="ty" text-anchor="end">decimal(5,2)</text>
+<text x="952" y="423.5" class="cn">insuranceAmount</text>
+<text x="1230" y="423.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="423.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="453.5" class="cn">cancellationFee</text>
+<text x="1230" y="453.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="453.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="483.5" class="cn">lateDays</text>
+<text x="1230" y="483.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="483.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="513.5" class="cn">lateFee</text>
+<text x="1230" y="513.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="513.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="543.5" class="cn">compensationTotal</text>
+<text x="1230" y="543.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="543.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="573.5" class="cn">rejectReason</text>
+<text x="1230" y="573.0" class="ty" text-anchor="end">text</text>
+<text x="952" y="603.5" class="cn">reviewedById</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1050.1" cy="599.0" r="2.5"/><circle cx="1054.6" cy="599.0" r="2.5"/></g>
+<text x="1230" y="603.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="633.5" class="cn">reviewedAt</text>
+<text x="1230" y="633.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="952" y="663.5" class="cn">deliveredById</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1057.4" cy="659.0" r="2.5"/><circle cx="1061.9" cy="659.0" r="2.5"/></g>
+<text x="1230" y="663.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="693.5" class="cn">deliveredAt</text>
+<text x="1230" y="693.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="952" y="723.5" class="cn">returnedAt</text>
+<text x="1230" y="723.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="952" y="753.5" class="cn">inspectedById</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1057.4" cy="749.0" r="2.5"/><circle cx="1061.9" cy="749.0" r="2.5"/></g>
+<text x="1230" y="753.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="783.5" class="cn">inspectedAt</text>
+<text x="1230" y="783.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="952" y="813.5" class="cn">cancelledAt</text>
+<text x="1230" y="813.0" class="ty" text-anchor="end">timestamptz</text>
+<text x="952" y="843.5" class="cn">createdAt</text>
+<text x="1230" y="843.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="843.0" class="ty" text-anchor="end">timestamptz</text>
+<g filter="url(#sh)"><rect x="940" y="1040" width="300" height="394" rx="3" fill="#f5f5f5"/><path d="M940,1043 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="952" y="1051" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M952,1055 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="970" y="1062" class="th">Item</text>
+<text x="952" y="1093.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="977.6" cy="1089.0" r="2.8"/><path d="M980.4,1089.0 L985.6,1089.0 M983.6,1089.0 L983.6,1091.5 M985.6,1089.0 L985.6,1091.5"/></g>
+<text x="1230" y="1093.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="1123.5" class="cn">name</text>
+<text x="1230" y="1123.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1123.0" class="ty" text-anchor="end">text</text>
+<text x="952" y="1153.5" class="cn">description</text>
+<text x="1230" y="1153.0" class="ty" text-anchor="end">text</text>
+<text x="952" y="1183.5" class="cn">installationInstructions</text>
+<text x="1230" y="1183.0" class="ty" text-anchor="end">text</text>
+<text x="952" y="1213.5" class="cn">dailyPrice</text>
+<text x="1230" y="1213.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1213.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="1243.5" class="cn">replacementValue</text>
+<text x="1230" y="1243.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1243.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="1273.5" class="cn">deliveryInstallFee</text>
+<text x="1230" y="1273.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1273.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="952" y="1303.5" class="cn">totalQuantity</text>
+<text x="1230" y="1303.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1303.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="1333.5" class="cn">maintenanceQuantity</text>
+<text x="1230" y="1333.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1333.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="1363.5" class="cn">damagedQuantity</text>
+<text x="1230" y="1363.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1363.0" class="ty" text-anchor="end">int</text>
+<text x="952" y="1393.5" class="cn">isActive</text>
+<text x="1230" y="1393.0" class="nn" text-anchor="end">NN</text>
+<text x="1202" y="1393.0" class="ty" text-anchor="end">boolean</text>
+<text x="952" y="1423.5" class="cn">imagePath</text>
+<text x="1230" y="1423.0" class="ty" text-anchor="end">text</text>
+<g filter="url(#sh)"><rect x="1380" y="100" width="300" height="124" rx="3" fill="#f5f5f5"/><path d="M1380,103 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="1392" y="111" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M1392,115 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="1410" y="122" class="th">EventType</text>
+<text x="1392" y="153.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1417.6" cy="149.0" r="2.8"/><path d="M1420.3999999999999,149.0 L1425.6,149.0 M1423.6,149.0 L1423.6,151.5 M1425.6,149.0 L1425.6,151.5"/></g>
+<text x="1670" y="153.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="183.5" class="cn">name</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1432.2" cy="179.0" r="3.2"/></g><circle cx="1432.2" cy="179.0" r="1.1" fill="#9aa0a8"/>
+<text x="1670" y="183.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="183.0" class="ty" text-anchor="end">text</text>
+<text x="1392" y="213.5" class="cn">isActive</text>
+<text x="1670" y="213.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="213.0" class="ty" text-anchor="end">boolean</text>
+<g filter="url(#sh)"><rect x="1380" y="260" width="300" height="214" rx="3" fill="#f5f5f5"/><path d="M1380,263 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="1392" y="271" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M1392,275 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="1410" y="282" class="th">BookingItem</text>
+<text x="1392" y="313.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1417.6" cy="309.0" r="2.8"/><path d="M1420.3999999999999,309.0 L1425.6,309.0 M1423.6,309.0 L1423.6,311.5 M1425.6,309.0 L1425.6,311.5"/></g>
+<text x="1670" y="313.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="343.5" class="cn">bookingId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1468.2" cy="339.0" r="2.5"/><circle cx="1472.7" cy="339.0" r="2.5"/></g>
+<text x="1670" y="343.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="343.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="373.5" class="cn">itemId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1446.3" cy="369.0" r="2.5"/><circle cx="1450.8" cy="369.0" r="2.5"/></g>
+<text x="1670" y="373.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="373.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="403.5" class="cn">bookingPackageId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1519.3" cy="399.0" r="2.5"/><circle cx="1523.8" cy="399.0" r="2.5"/></g>
+<text x="1670" y="403.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="433.5" class="cn">quantity</text>
+<text x="1670" y="433.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="433.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="463.5" class="cn">priceSnapshot</text>
+<text x="1670" y="463.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="463.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<g filter="url(#sh)"><rect x="1380" y="520" width="300" height="154" rx="3" fill="#f5f5f5"/><path d="M1380,523 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="1392" y="531" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M1392,535 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="1410" y="542" class="th">BookingPackage</text>
+<text x="1392" y="573.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1417.6" cy="569.0" r="2.8"/><path d="M1420.3999999999999,569.0 L1425.6,569.0 M1423.6,569.0 L1423.6,571.5 M1425.6,569.0 L1425.6,571.5"/></g>
+<text x="1670" y="573.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="603.5" class="cn">bookingId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1468.2" cy="599.0" r="2.5"/><circle cx="1472.7" cy="599.0" r="2.5"/></g>
+<text x="1670" y="603.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="603.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="633.5" class="cn">packageId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1468.2" cy="629.0" r="2.5"/><circle cx="1472.7" cy="629.0" r="2.5"/></g>
+<text x="1670" y="633.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="633.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="663.5" class="cn">priceSnapshot</text>
+<text x="1670" y="663.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="663.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<g filter="url(#sh)"><rect x="1380" y="720" width="300" height="274" rx="3" fill="#f5f5f5"/><path d="M1380,723 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="1392" y="731" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M1392,735 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="1410" y="742" class="th">InspectionItem</text>
+<text x="1392" y="773.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1417.6" cy="769.0" r="2.8"/><path d="M1420.3999999999999,769.0 L1425.6,769.0 M1423.6,769.0 L1423.6,771.5 M1425.6,769.0 L1425.6,771.5"/></g>
+<text x="1670" y="773.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="803.5" class="cn">bookingId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1468.2" cy="799.0" r="2.5"/><circle cx="1472.7" cy="799.0" r="2.5"/></g>
+<text x="1670" y="803.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="803.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="833.5" class="cn">itemId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1446.3" cy="829.0" r="2.5"/><circle cx="1450.8" cy="829.0" r="2.5"/></g>
+<text x="1670" y="833.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="833.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="863.5" class="cn">okQuantity</text>
+<text x="1670" y="863.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="863.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="893.5" class="cn">damagedQuantity</text>
+<text x="1670" y="893.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="893.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="923.5" class="cn">missingQuantity</text>
+<text x="1670" y="923.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="923.0" class="ty" text-anchor="end">int</text>
+<text x="1392" y="953.5" class="cn">compensationAmount</text>
+<text x="1670" y="953.0" class="nn" text-anchor="end">NN</text>
+<text x="1642" y="953.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="1392" y="983.5" class="cn">notes</text>
+<text x="1670" y="983.0" class="ty" text-anchor="end">text</text>
+<g filter="url(#sh)"><rect x="1820" y="520" width="300" height="244" rx="3" fill="#f5f5f5"/><path d="M1820,523 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="1832" y="531" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M1832,535 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="1850" y="542" class="th">Package</text>
+<text x="1832" y="573.5" class="cn b">id</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1857.6" cy="569.0" r="2.8"/><path d="M1860.3999999999999,569.0 L1865.6,569.0 M1863.6,569.0 L1863.6,571.5 M1865.6,569.0 L1865.6,571.5"/></g>
+<text x="2110" y="573.0" class="ty" text-anchor="end">int</text>
+<text x="1832" y="603.5" class="cn">name</text>
+<text x="2110" y="603.0" class="nn" text-anchor="end">NN</text>
+<text x="2082" y="603.0" class="ty" text-anchor="end">text</text>
+<text x="1832" y="633.5" class="cn">description</text>
+<text x="2110" y="633.0" class="ty" text-anchor="end">text</text>
+<text x="1832" y="663.5" class="cn">installationInstructions</text>
+<text x="2110" y="663.0" class="ty" text-anchor="end">text</text>
+<text x="1832" y="693.5" class="cn">dailyPrice</text>
+<text x="2110" y="693.0" class="nn" text-anchor="end">NN</text>
+<text x="2082" y="693.0" class="ty" text-anchor="end">decimal(12,2)</text>
+<text x="1832" y="723.5" class="cn">isActive</text>
+<text x="2110" y="723.0" class="nn" text-anchor="end">NN</text>
+<text x="2082" y="723.0" class="ty" text-anchor="end">boolean</text>
+<text x="1832" y="753.5" class="cn">imagePath</text>
+<text x="2110" y="753.0" class="ty" text-anchor="end">text</text>
+<g filter="url(#sh)"><rect x="1820" y="1100" width="300" height="124" rx="3" fill="#f5f5f5"/><path d="M1820,1103 a3,3 0 0 1 3,-3 h294 a3,3 0 0 1 3,3 v31 h-300 z" fill="#2f6697"/></g>
+<rect x="1832" y="1111" width="10" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M1832,1115 h10" stroke="#fff" stroke-width="1.2"/>
+<text x="1850" y="1122" class="th">PackageItem</text>
+<text x="1832" y="1153.5" class="cn b">packageId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1908.7" cy="1149.0" r="2.8"/><path d="M1911.5,1149.0 L1916.7,1149.0 M1914.7,1149.0 L1914.7,1151.5 M1916.7,1149.0 L1916.7,1151.5"/></g>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1922.2" cy="1149.0" r="2.5"/><circle cx="1926.7" cy="1149.0" r="2.5"/></g>
+<text x="2110" y="1153.0" class="nn" text-anchor="end">NN</text>
+<text x="2082" y="1153.0" class="ty" text-anchor="end">int</text>
+<text x="1832" y="1183.5" class="cn b">itemId</text>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1886.8" cy="1179.0" r="2.8"/><path d="M1889.6,1179.0 L1894.8,1179.0 M1892.8,1179.0 L1892.8,1181.5 M1894.8,1179.0 L1894.8,1181.5"/></g>
+<g stroke="#9aa0a8" fill="none" stroke-width="1.2"><circle cx="1900.3" cy="1179.0" r="2.5"/><circle cx="1904.8" cy="1179.0" r="2.5"/></g>
+<text x="2110" y="1183.0" class="nn" text-anchor="end">NN</text>
+<text x="2082" y="1183.0" class="ty" text-anchor="end">int</text>
+<text x="1832" y="1213.5" class="cn">quantity</text>
+<text x="2110" y="1213.0" class="nn" text-anchor="end">NN</text>
+<text x="2082" y="1213.0" class="ty" text-anchor="end">int</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxNDhlM2ZiNC04OGE5LTQ2YTItODUwMi0zNGI2MzkxNDE2NmUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaO1AiDLGni0Zz3aL09Ds6hQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4MTFiNmVmZS0zYWM2LTRkYTQtODllYi1hYWQ0MzE1MDUxNTRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNotjK0BaHdldvaeENTYeQOOwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggtzPAieEBH31dYtm5N19ckgPGY/TOayU3+EyMjj0gPNSkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBDo21ysPp8de84q9vXdzpUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIL36A5uOl+1sttEGCExTYAzM5aq5y6s/BoqV8foTexAZZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GYh3Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjE0OGUzZmI0LTg4YTktNDZhMi04NTAyLTM0YjYzOTE0MTY2ZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjFjZDBhNzZlLTBiMzgtNDk3Zi05OWZlLThiZDEwOTBjZDJlMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC3M8CJ4QEffV1i2bk3X1ySA8Zj9M5rJTf4TIyOPSA81KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg8Gwl4NU0qBxICJvyhcUOlt69H4SlEZTgHzzXUxYqZfKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg9GTY0qEC9c4I5BZQ45jDqeF1K2vivKk3pKgKR8sncBJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIfFOXVGB2Szkfd5tZQWalDj+VYwdEFIcuh/9kjHZq1Yv0057/aP4zIDDQxlT2boiMAI91/bHDIxzicCpn26sBI=</c2pa:manifest></metadata></svg>
