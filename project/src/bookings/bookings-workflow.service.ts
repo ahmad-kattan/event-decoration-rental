@@ -255,14 +255,14 @@ export class BookingsWorkflowService {
         }
 
         // 2) Settlement math (compensation first, late fee gets the rest)
-        const insurance = booking.insuranceAmount;
-        const owed = booking.lateFee.plus(compensationTotal);
-        const deducted = owed.lt(insurance) ? owed : insurance;
-        const compensationCharge = compensationTotal.lt(deducted)
+        const insurance = booking.insuranceAmount;//200
+        const owed = booking.lateFee.plus(compensationTotal);//100
+        const deducted = owed.lt(insurance) ? owed : insurance;//100
+        const compensationCharge = compensationTotal.lt(deducted)//70
           ? compensationTotal
           : deducted;
-        const lateFeeCharge = deducted.minus(compensationCharge);
-        const refund = insurance.minus(deducted);
+        const lateFeeCharge = deducted.minus(compensationCharge);//30
+        const refund = insurance.minus(deducted);//100
 
         // 3) Close the booking first (guards against concurrent inspections)
         await this.guardedUpdate(tx, id, booking.status, {

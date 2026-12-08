@@ -33,7 +33,7 @@ import { QueryPackageDto } from './dto/query-package.dto.js';
 import { UpdatePackageDto } from './dto/update-package.dto.js';
 import { PackagesService } from './packages.service.js';
 
-const customerPackageSchema = objectSchema({
+export const customerPackageSchema = objectSchema({
   id: integerSchema,
   name: stringSchema,
   description: { type: 'string', nullable: true },

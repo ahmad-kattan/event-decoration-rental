@@ -44,52 +44,21 @@ export class PackagesService {
     private readonly uploadService: UploadService,
   ) {}
 
-  async findAll(query: QueryPackageDto, user: AuthUser) {
-    const { page, limit, search, isActive } = query;
-
-    const where: Prisma.PackageWhereInput = {
-      ...(user.role === Role.CUSTOMER
-        ? { isActive: true }
-        : isActive !== undefined
-          ? { isActive }
-          : {}),
-      ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
-    };
-
-    const [rows, total] = await this.prisma.$transaction([
-      this.prisma.package.findMany({
-        where,
-        include: PACKAGE_INCLUDE,
-        orderBy: { id: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.package.count({ where }),
-    ]);
-
-    return {
-      data: rows.map((pkg) => this.toResponse(pkg, user.role)),
-      meta: buildPaginationMeta(total, page, limit),
-    };
+  findAll(query: QueryPackageDto, user: AuthUser) {
+    return this.list(query, user.role);
   }
 
-  async findOne(id: number, user: AuthUser) {
-    const pkg = await this.prisma.package.findUnique({
-      where: { id },
-      include: PACKAGE_INCLUDE,
-    });
-
-    if (!pkg) {
-      throw new NotFoundException('Package not found');
-    }
-
-    if (!pkg.isActive && user.role === Role.CUSTOMER) {
-      throw new NotFoundException('Package not found');
-    }
-
-    return this.toResponse(pkg, user.role);
+  findAllPublic(query: QueryPackageDto) {
+    return this.list(query, Role.CUSTOMER);
   }
 
+  findOne(id: number, user: AuthUser) {
+    return this.get(id, user.role);
+  }
+
+  findOnePublic(id: number) {
+    return this.get(id, Role.CUSTOMER);
+  }
   async create(dto: CreatePackageDto, user: AuthUser) {
     await this.validatePackageItems(dto.items);
 
@@ -330,5 +299,47 @@ export class PackagesService {
       imageUrl,
       items,
     };
+  }
+
+  private async list(query: QueryPackageDto, role: Role) {
+    const { page, limit, search, isActive } = query;
+
+    const where: Prisma.PackageWhereInput = {
+      ...(role === Role.CUSTOMER
+        ? { isActive: true }
+        : isActive !== undefined
+          ? { isActive }
+          : {}),
+      ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
+    };
+
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.package.findMany({
+        where,
+        include: PACKAGE_INCLUDE,
+        orderBy: { id: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.package.count({ where }),
+    ]);
+
+    return {
+      data: rows.map((pkg) => this.toResponse(pkg, role)),
+      meta: buildPaginationMeta(total, page, limit),
+    };
+  }
+
+  private async get(id: number, role: Role) {
+    const pkg = await this.prisma.package.findUnique({
+      where: { id },
+      include: PACKAGE_INCLUDE,
+    });
+
+    if (!pkg || (!pkg.isActive && role === Role.CUSTOMER)) {
+      throw new NotFoundException('Package not found');
+    }
+
+    return this.toResponse(pkg, role);
   }
 }

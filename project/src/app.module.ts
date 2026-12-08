@@ -47,7 +47,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     EventTypesModule,
     ItemsModule,
     PackagesModule,
-    VerificationModule,
+    //VerificationModule,
     BookingsModule,
     DashboardModule,
   ],

@@ -45,54 +45,20 @@ export class ItemsService {
     private readonly uploadService: UploadService,
   ) {}
 
-  async findAll(query: QueryItemDto, user: AuthUser) {
-    const { page, limit, search, isActive, sort } = query;
-
-    const where: Prisma.ItemWhereInput = {
-      ...(user.role === Role.CUSTOMER
-        ? { isActive: true }
-        : isActive !== undefined
-          ? { isActive }
-          : {}),
-      ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
-    };
-
-    const [items, total] =
-      sort === ItemSort.MOST_REQUESTED
-        ? await this.findMostRequested(where, page, limit)
-        : await this.prisma.$transaction([
-            this.prisma.item.findMany({
-              where,
-              select: ITEM_SELECT,
-              orderBy: { id: 'desc' },
-              skip: (page - 1) * limit,
-              take: limit,
-            }),
-            this.prisma.item.count({ where }),
-          ]);
-
-    return {
-      data: items.map((item) => this.toResponse(item, user.role)),
-      meta: buildPaginationMeta(total, page, limit),
-    };
+ findAll(query: QueryItemDto, user: AuthUser) {
+    return this.list(query, user.role);
   }
 
-  
-  async findOne(id: number, user: AuthUser) {
-    const item = await this.prisma.item.findUnique({
-      where: { id },
-      select: ITEM_SELECT,
-    });
+  findAllPublic(query: QueryItemDto) {
+    return this.list(query, Role.CUSTOMER);
+  }
 
-    if (!item) {
-      throw new NotFoundException('Item not found');
-    }
+  findOne(id: number, user: AuthUser) {
+    return this.get(id, user.role);
+  }
 
-    if (!item.isActive && user.role === Role.CUSTOMER) {
-      throw new NotFoundException('Item not found');
-    }
-
-    return this.toResponse(item, user.role);
+  findOnePublic(id: number) {
+    return this.get(id, Role.CUSTOMER);
   }
 
   async create(dto: CreateItemDto, user: AuthUser) {
@@ -392,5 +358,50 @@ export class ItemsService {
     const byId = new Map(rows.map((row) => [row.id, row]));
 
     return [pageIds.flatMap((id) => byId.get(id) ?? []), matching.length];
+  }
+
+   private async list(query: QueryItemDto, role: Role) {
+    const { page, limit, search, isActive, sort } = query;
+
+    const where: Prisma.ItemWhereInput = {
+      ...(role === Role.CUSTOMER
+        ? { isActive: true }
+        : isActive !== undefined
+          ? { isActive }
+          : {}),
+      ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
+    };
+
+    const [items, total] =
+      sort === ItemSort.MOST_REQUESTED
+        ? await this.findMostRequested(where, page, limit)
+        : await this.prisma.$transaction([
+            this.prisma.item.findMany({
+              where,
+              select: ITEM_SELECT,
+              orderBy: { id: 'desc' },
+              skip: (page - 1) * limit,
+              take: limit,
+            }),
+            this.prisma.item.count({ where }),
+          ]);
+
+    return {
+      data: items.map((item) => this.toResponse(item, role)),
+      meta: buildPaginationMeta(total, page, limit),
+    };
+  }
+
+  private async get(id: number, role: Role) {
+    const item = await this.prisma.item.findUnique({
+      where: { id },
+      select: ITEM_SELECT,
+    });
+
+    if (!item || (!item.isActive && role === Role.CUSTOMER)) {
+      throw new NotFoundException('Item not found');
+    }
+
+    return this.toResponse(item, role);
   }
 }

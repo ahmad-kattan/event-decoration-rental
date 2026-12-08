@@ -11,7 +11,6 @@ import { Prisma } from '../generated/prisma/client.js';
 import { BookingStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { WalletService } from '../wallet/wallet.service.js';
-import { VerificationService } from '../verification/verification.service.js'; // adjust path
 import type { AuthUser } from '../common/type/auth-user.type.js';
 import { assertValidRange, parseDateOnly } from './booking-dates.util.js';
 import { AvailabilityService } from './availability/availability.service.js';
@@ -70,7 +69,7 @@ export class BookingsService {
     private readonly pricing: PricingService,
     private readonly availability: AvailabilityService,
     private readonly wallet: WalletService,
-    private readonly verification: VerificationService,
+    //private readonly verification: VerificationService,
     private readonly config: ConfigService,
   ) {}
 
@@ -94,12 +93,12 @@ export class BookingsService {
       throw new NotFoundException('Event type not found or inactive');
     }
 
-    const verified = await this.verification.isVerified(user.userId);
-    if (!verified) {
-      throw new ForbiddenException(
-        'Identity verification is required before booking',
-      );
-    }
+    // const verified = await this.verification.isVerified(user.userId);
+    // if (!verified) {
+    //   throw new ForbiddenException(
+    //     'Identity verification is required before booking',
+    //   );
+    // }
 
     const insurancePercent = this.getInsurancePercent();
 

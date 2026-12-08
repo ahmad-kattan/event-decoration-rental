@@ -33,7 +33,7 @@ import { QueryItemDto } from './dto/query-item.dto.js';
 import { UpdateItemDto } from './dto/update-item.dto.js';
 import { ItemsService } from './items.service.js';
 
-const customerItemSchema = objectSchema({
+export const customerItemSchema = objectSchema({
   id: integerSchema,
   name: stringSchema,
   description: { type: 'string', nullable: true },
@@ -77,6 +77,8 @@ export class ItemsController {
   findAll(@Query() query: QueryItemDto, @CurrentUser() user: AuthUser) {
     return this.itemsService.findAll(query, user);
   }
+
+ 
 
   @Post()
   @Auth(Role.EMPLOYEE, Role.ADMIN)
@@ -131,6 +133,8 @@ export class ItemsController {
   ) {
     return this.itemsService.findOne(id, user);
   }
+
+ 
 
   @Patch(':id')
   @Auth(Role.EMPLOYEE, Role.ADMIN)

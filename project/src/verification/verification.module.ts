@@ -6,8 +6,8 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 
 @Module({
   imports: [PrismaModule, UploadModule],
-  controllers: [VerificationController],
-  providers: [VerificationService],
-  exports: [VerificationService], // خدمة الحجز تستدعي isVerified
+  //controllers: [VerificationController],
+  //providers: [VerificationService],
+  //exports: [VerificationService], // خدمة الحجز تستدعي isVerified
 })
 export class VerificationModule {}
